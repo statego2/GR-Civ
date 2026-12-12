@@ -109,4 +109,18 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   }
   app.setMode(null);
   app.hash.flush();
+  document.querySelector("#btn-pedia").click();
+  document.querySelector('#pedia-nav [data-page="Explore"]').click();
+  assert.equal(
+    document.querySelectorAll('#pedia-body a[href^="#advisor="]').length,
+    5,
+  );
+  document
+    .querySelector('#pedia-body a[href^="#advisor=explorer~gdp"]')
+    .click();
+  assert.ok(document.querySelector("#pedia").hidden);
+  assert.equal((await find("[data-field=year]")).value, "2023");
+  assert.equal((await find("[data-field=otherYear]")).value, "2023");
+  app.setMode(null);
+  app.hash.flush();
 });

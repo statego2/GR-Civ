@@ -465,7 +465,7 @@ function regional(ctx) {
                         (v) =>
                           '"' + String(v ?? "").replaceAll('"', '""') + '"',
                       )
-                      .join(";"),
+                      .join(","),
                   )
                   .join("\r\n"),
             ],

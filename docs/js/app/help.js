@@ -40,6 +40,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Στον <b>Άτλαντα</b> θα βρεις τις πηγές των δεδομένων.
       Ο σύνδεσμος στη γραμμή διευθύνσεων ανοίγει την ίδια προβολή του χάρτη.
+      <a href="https://github.com/statego2/GR-Civ" target="_blank" rel="noopener">Κώδικας και δεδομένα του GRCiv</a>.
       Το GRCiv βασίζεται στο <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">USACiv</a>
       του Andrej Karpathy (<a href="https://karpathy.ai/usaciv/usaciv-source.zip">αρχικός κώδικας</a>, άδεια MIT).</p>`;
 

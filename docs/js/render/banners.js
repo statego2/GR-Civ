@@ -101,12 +101,9 @@ export function specialty(city, nation) {
   return best && best.lq >= 1.15 ? best : null;
 }
 
-/** city.growth as a fraction (accepts a number, a percent > 1.5, or {rate|pct|value}); null when absent. */
-function growthOf(city) {
-  let g = city.growth;
-  if (g && typeof g === "object") g = g.rate ?? (g.pct != null ? g.pct / 100 : g.value);
-  if (!Number.isFinite(g)) return null;
-  return Math.abs(g) > 1.5 ? g / 100 : g;
+// The Greek census pipeline stores fractional change, including growth above 100%.
+export function growthOf(city) {
+  return Number.isFinite(city.growth) ? city.growth : null;
 }
 
 // --- measuring ------------------------------------------------------------------------------------------------------
@@ -153,7 +150,7 @@ function measure(ctx, city, yields, nation, L) {
     return { yd, t, w: ctx.measureText(t).width };
   });
   const yieldsW = ctx.measureText("Δήμος · ").width + parts.reduce((a, p) => a + L.yieldIcon + 2 + p.w + L.yieldGap, 0) - L.yieldGap;
-  const growthTxt = growth == null ? "" : `${growth >= 0 ? "+" : "−"}${Math.abs(growth * 100).toFixed(1)}%`;
+  const growthTxt = growth == null ? "" : `${growth >= 0 ? "+" : "−"}${Math.abs(growth * 100).toFixed(1).replace(".", ",")}%`;
   const growthW = growthTxt ? ctx.measureText(growthTxt).width : 0;
   ctx.restore();
   const spec = specialty(city, nation);

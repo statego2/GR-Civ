@@ -146,3 +146,13 @@ test("Open all dashboards and switch every first-level metric", () => {
     cleanup.forEach((fn) => fn());
   }
 });
+
+test("City labels keep census fractions for large changes and missing baselines", async () => {
+  const { growthOf } = await import("../docs/js/render/banners.js");
+  const gavdos = cities.find((c) => c.id === "7403000005");
+  assert.equal(gavdos.population, 61);
+  assert.equal(growthOf(gavdos), 1.904762);
+  for (const city of cities) assert.equal(growthOf(city), city.growth ?? null);
+  assert.equal(growthOf({ growth: 0 }), 0);
+  assert.equal(growthOf({}), null);
+});
