@@ -1,3 +1,4 @@
+import { focusSite, siteName } from "../../../app/sites.js";
 import { scatter, exportRows } from "./comparison.js";
 import { esc } from "../../../format.js";
 import { frameNation } from "../core/frame.js";
@@ -308,7 +309,8 @@ function regional(ctx) {
     const max = values.length ? Math.max(...values) : 1,
       min = values.length ? Math.min(...values) : 0;
     const note = crops.includes(key)
-      ? ag.note + " · ha = εκτάρια. u = χαμηλή αξιοπιστία. |C = απόρρητο. — = μη διαθέσιμο."
+      ? ag.note +
+        " · ha = εκτάρια. u = χαμηλή αξιοπιστία. |C = απόρρητο. — = μη διαθέσιμο."
       : fields.includes(key)
         ? housing.fields[key][1] +
           " ΕΛΣΤΑΤ · πανελλαδικά " +
@@ -384,7 +386,7 @@ function regional(ctx) {
       const marks = sites(a, key);
       details = `<section class="adv-sec"><h3>${esc(a.name)} · ${fmt(a.v, unit)}</h3>
        ${ys.length ? `<div class="gr-history">${ys.map((y) => `<div><small>${y}</small><b>${fmt(value(a, key, y))}</b></div>`).join("")}</div>` : ""}
-       ${marks.map((m, i) => `<button class="gr-site" data-mark="${i}">${esc(m.name)} ${m.value ? fmt(m.value, "MW") : ""}${m.metrics ? " · " + m.metrics.year : ""}</button>`).join("")}
+       ${marks.map((m, i) => `<button class="gr-site" data-mark="${i}">${esc(siteName(m))} ${m.value ? fmt(m.value, "MW") : ""}${m.metrics ? " · " + m.metrics.year : ""}</button>`).join("")}
        <div class="adv-row"><button class="gr-action" data-clear>Όλη η Ελλάδα</button><button class="gr-action" data-open>Καρτέλα περιφέρειας</button></div></section>`;
     }
     let plot = "";
@@ -403,7 +405,7 @@ function regional(ctx) {
       const peak = terminals[0]?.count || 1;
       power = `<section class="adv-sec"><h3>${mode === "ports" ? "Λιμάνια" : "Αεροδρόμια"} · ${traffic.year}</h3>
      <p class="adv-note">${esc(traffic.note)} Επιλεγμένοι κόμβοι.</p>
-     ${terminals.map((m) => `<button class="gr-bar" data-terminal="${esc(m.id)}"><span>${mode === "airports" ? esc(m.id) + " · " : ""}${esc(m.name)}</span><b>${m.count === 0 ? "&lt;1.000" : fmt(m.count)}</b><i style="width:${(100 * (m.count || 0)) / peak}%"></i></button>`).join("")}</section>`;
+     ${terminals.map((m) => `<button class="gr-bar" data-terminal="${esc(m.id)}"><span>${mode === "airports" ? esc(m.id) + " · " : ""}${esc(siteName(m))}</span><b>${m.count === 0 ? "&lt;1.000" : fmt(m.count)}</b><i style="width:${(100 * (m.count || 0)) / peak}%"></i></button>`).join("")}</section>`;
     }
     el.innerHTML = `<section class="adv-sec"><div class="adv-row">${keys.length > 1 ? menu("key", id === "explorer" ? "Άξονας Χ" : "Δείκτης", keys.map((k) => opt(k, label(k), key)).join("")) : ""}
     ${ys.length ? menu("year", "Έτος", ys.map((y) => opt(y, y, year)).join("")) : ""}
@@ -422,12 +424,21 @@ function regional(ctx) {
         const m = data.infrastructure[
           key === "ports" ? "ports" : "airports"
         ].find((r) => r.id === d.terminal);
-        if (m) app.flyTo(m.x, m.y, 12);
+        if (m) focusSite(app, m, "hubs");
         return;
       }
       if ("mark" in d) {
         const m = sites(a, key)[d.mark];
-        app.flyTo(m.x, m.y, 10);
+        if (m)
+          focusSite(
+            app,
+            m,
+            key === "energy"
+              ? "resources"
+              : key === "culture"
+                ? "wonders"
+                : "hubs",
+          );
         return;
       }
       if ("clear" in d) {

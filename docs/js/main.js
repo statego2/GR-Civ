@@ -1,3 +1,4 @@
+import { focusSite } from "./app/sites.js";
 import { Camera } from "./camera.js";
 import { prepareWorld, applyLens, stateIndex } from "./world.js";
 import * as mapRender from "./render/map.js";
@@ -677,10 +678,24 @@ async function main() {
 
   const dataLoads = new Map();
   const search = initSearch({
+    sites: Promise.all([loadData("infrastructure"),loadData("wonders")]).then(([infrastructure,wonders])=>({infrastructure,wonders,resources})),
     places: loadData("places"), boundaries: loadData("boundaries"),
     cities,
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
+      if (r.kind === "site") {
+        if (app.mode) app.setMode(null);
+        clearSelection();
+        const focus = () => {
+          focusSite(app,r.site,r.layer);
+          toast(r.label+" · "+r.sub);
+        };
+        if (extensionsReady) focus();
+        else {
+          const off = app.on("extensions",()=>{off();focus();});
+        }
+        return;
+      }
       if (r.city?.municipal) app.geography?.selectMunicipality(r.city.id);
       else if (r.city?.smallPlace && app.geography) app.geography.selectPlace(r.city.id);
       else if (r.city?.smallPlace) { clearSelection(); flyToVisible(r.city.x,r.city.y,10,700); toast(r.city.name+" · "+r.city.population.toLocaleString("el-GR")+" κάτοικοι (2021)"); }
