@@ -90,3 +90,107 @@
 .gr-local input:focus-visible {
   outline: 1px solid var(--gold-bright);
 }
+.gr-local.gr-xy th:first-child {
+  width: 48%;
+}
+.gr-local.gr-xy :is(td, th):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gr-local .gr-pair-options {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 14px;
+}
+.gr-local .gr-pair-options label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--ink-dim);
+}
+.gr-local .gr-pair-options input {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  accent-color: var(--gold-bright);
+}
+.gr-local .gr-plot {
+  background: linear-gradient(180deg, #0b172680, #0b1726cc);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+.gr-local .gr-plot svg {
+  width: 100%;
+  display: block;
+}
+.gr-local .gr-plot text {
+  fill: var(--ink-dim);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.gr-local .gr-plot line {
+  stroke: #e6d8b632;
+  stroke-dasharray: 3 3;
+}
+.gr-local .gr-plot line.zero {
+  stroke: #e6d8b677;
+  stroke-dasharray: none;
+}
+.gr-local .gr-plot [data-point] {
+  fill: var(--adv, #c9a45c);
+  fill-opacity: 0.78;
+  stroke: #e9dfdb80;
+  stroke-width: 0.7;
+  cursor: pointer;
+}
+.gr-local .gr-plot [data-point]:is([aria-pressed="true"], :focus-visible) {
+  fill: var(--gold-bright);
+  fill-opacity: 1;
+  stroke: #fff;
+  stroke-width: 1.6;
+  outline: none;
+}
+.gr-local .gr-cross {
+  pointer-events: none;
+  fill: #fff4;
+  stroke: #fff2c7;
+  stroke-width: 1.5;
+}
+.gr-local .gr-readout {
+  min-height: 44px;
+  padding: 7px 10px;
+  border-left: 2px solid var(--adv, #c9a45c);
+  margin: 6px 0 9px;
+  color: var(--ink-dim);
+  background: #fff1b409;
+  line-height: 1.4;
+}
+.gr-local .gr-readout small {
+  font-size: 12px;
+}
+.gr-local .gr-hot {
+  background: #ffe5a524;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .gr-local .adv-select select,
+  .gr-local input[type="search"] {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .gr-local .gr-local-line button,
+  .gr-local th button,
+  .gr-local tbody button {
+    min-height: 40px;
+  }
+  .gr-local .gr-pair-options label {
+    min-height: 34px;
+  }
+  .gr-local .gr-plot svg {
+    max-height: 215px;
+  }
+  .gr-local .gr-plot [data-point] {
+    r: 4.2px;
+  }
+}

@@ -79,6 +79,15 @@ export function install(app) {
   }
   app.on("mode", ({ name }) => btn?.setAttribute("aria-pressed", String(name === "advisor")));
 
+  // Changing orientation moves the side dock below the map.
+  let resizeFrame;
+  app.on("resize", ({docks})=>{
+    if(docks || app.mode!=="advisor")return;
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>{
+      if(app.mode==="advisor"&&!link.frame())frameNation(app);
+    });
+  });
   // --- dock shell -------------------------------------------------------------------------------------------------
   function shell() {
     dock = app.ui.dock("left", { width: dockW(), label: "Σύμβουλοι" });

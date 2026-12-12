@@ -552,3 +552,37 @@ body.panel-open #lens-area { right: calc(394px + var(--dock-right, 0px)); }
 button.brand { background:none; padding:0; border:0; cursor:pointer; }
 button.brand:hover .brand-emblem { box-shadow:0 0 8px #f4cb73; }
 @media(min-width:1140px) {body.tb-ext button.brand .brand-text {display:inline}}
+
+/* Keep navigation in view while national reports scroll independently. */
+@media (max-width: 700px) {
+  :root { --topbar-h: 74px; }
+  #topbar {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    grid-template-rows: 40px 33px;
+    gap: 0 6px;
+    overflow: hidden;
+  }
+  #topbar::before, #topbar::after { display:none; }
+  #topbar .brand-emblem { margin:0; }
+  #topbar .search { min-width:0; margin:0; }
+  #topbar .tb-buttons { grid-column:3;grid-row:1;gap:4px; }
+  #topbar .btn { display:grid;place-items:center;width:34px;height:33px;padding:0; }
+  #topbar .btn .lbl { display:none; }
+  #topbar .yields {
+    grid-column:1/-1;grid-row:2;min-width:0;height:100%;
+    padding:1px 9px 3px 5px;gap:17px;
+    border-top:1px solid #c9a45c38;scrollbar-width:none;overflow-x:auto;overflow-y:hidden;
+  }
+  #yields.more-r {mask-image:linear-gradient(to right,#000 calc(100% - 17px),transparent)}
+  #yields.more-l {mask-image:linear-gradient(to left,#000 calc(100% - 17px),transparent)}
+  #yields.more-l.more-r {mask-image:linear-gradient(to right,transparent,#000 17px,#000 calc(100% - 17px),transparent)}
+  body.minimap-on .minimap-toggle, .toast {top:calc(var(--topbar-h) + 10px)}
+}
+@container (max-width: 380px) {
+  .lens-dock {gap:3px;padding-inline:5px}
+  .lens-btn {padding-inline:6px;min-height:32px}
+  .lens-quick {gap:3px}
+  .lens-quick .lens-btn {flex:1 0 auto;justify-content:center}
+  .lens-quick .lens-btn span {display:none}
+}

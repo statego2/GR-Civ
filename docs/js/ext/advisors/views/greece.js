@@ -1,3 +1,4 @@
+import { scatter, exportRows } from "./comparison.js";
 import { esc } from "../../../format.js";
 import { frameNation } from "../core/frame.js";
 
@@ -19,6 +20,8 @@ const metrics = {
   forest: ["Δέντρα", "%"],
   crop: ["Καλλιέργειες", "%"],
   developed: ["Δομημένες εκτάσεις", "%"],
+  grass: ["Ποώδης βλάστηση", "%"],
+  wetland: ["Υγρότοποι", "%"],
   shrub: ["Θάμνοι", "%"],
   wind: ["Αιολική ισχύς", "MW"],
   energy: ["Ισχύς σταθμών δείγματος WRI", "MW"],
@@ -35,7 +38,7 @@ const options = {
   prosperity: ["disposable_eur_per_capita", "unemployment_pct"],
   people: ["population", "change", "density"],
   knowledge: ["tertiary_pct"],
-  land: ["forest", "crop", "developed", "shrub"],
+  land: ["forest", "crop", "developed", "shrub", "grass", "wetland"],
   energy: ["wind", "energy"],
   culture: ["culture"],
   commerce: ["nights", "airports", "ports"],
@@ -161,7 +164,7 @@ function regional(ctx) {
     keys.push(...fields.filter((k) => !keys.includes(k)));
   const ag = data.agriculture;
   const crops = Object.keys(ag?.fields || {});
-  if (id === "land")
+  if (id === "land" || id === "explorer")
     for (const k of crops) {
       metrics[k] = [ag.fields[k], "ha"];
       keys.push(k);
@@ -183,12 +186,24 @@ function regional(ctx) {
     fuel = "",
     industry = industries[0],
     asc = false,
-    other = "population";
-  const [metric, period, axis, source, sector, generation, order, region] = (
-    ctx.params?.options || ""
-  ).split(",");
+    other = "population",
+    otherYear = "";
+  const [
+    metric,
+    period,
+    axis,
+    source,
+    sector,
+    generation,
+    order,
+    region,
+    axisYear,
+  ] = (ctx.params?.options || "").split(",");
   if (keys.includes(metric)) key = metric;
   if (keys.includes(axis)) other = axis;
+  if (axisYear) otherYear = axisYear;
+  if (/^i[0-9]+$/.test(sector))
+    industry = industries[Number(sector.slice(1))] ?? industry;
   if (resources?.types?.some((t) => t.id === source)) fuel = source;
   if (industries.includes(sector)) industry = sector;
   if (Object.keys(data.generation?.years || {}).includes(generation))
@@ -213,11 +228,18 @@ function regional(ctx) {
   };
   function value(a, k, y) {
     if (a.years[y]?.[k]) return a.years[y][k].value;
-    if (fields.includes(k)) return housing.stats[a.fips][k] * 100;
+    if (fields.includes(k)) {
+      const rate = housing.stats[a.fips]?.[k];
+      return Number.isFinite(rate) ? rate * 100 : null;
+    }
     if (crops.includes(k)) return ag.regions[a.abbr][k];
     if (k === "wind") return data.wind?.byRegion[a.abbr] ?? null;
-    if (k === "employment")
-      return sum(a.ms.map((m) => data.employment[m.geoid]?.[industry] ?? 0));
+    if (k === "employment") {
+      const counts = a.ms.map((m) => data.employment[m.geoid]?.[industry]);
+      return counts.length && counts.every(Number.isFinite)
+        ? sum(counts)
+        : null;
+    }
     if (k === "energy") return sum(sites(a, k).map((r) => r.value));
     if (["airports", "ports", "culture"].includes(k)) return sites(a, k).length;
     if (world.pct[k])
@@ -230,7 +252,8 @@ function regional(ctx) {
     return null;
   }
   function years(k) {
-    if (crops.includes(k)) return ag.year;
+    if (crops.includes(k)) return String(ag.year);
+    if (k === "wind") return data.wind.date.slice(0, 4);
     if (fields.includes(k)) return "2021";
     return (
       yearsFor(k).at(-1) ||
@@ -242,6 +265,8 @@ function regional(ctx) {
         "crop",
         "forest",
         "shrub",
+        "grass",
+        "wetland",
         "developed",
       ].includes(k)
         ? "2021"
@@ -255,22 +280,35 @@ function regional(ctx) {
     if (!ys.includes(year)) year = years(key);
     const unit = metrics[key]?.[1] || "",
       title = key === "employment" ? industry : label(key);
+    const otherYears = yearsFor(other);
+    if (!otherYears.includes(otherYear)) otherYear = years(other);
+    const flag = (a, k, y) =>
+      crops.includes(k)
+        ? ag.metadata?.flags?.[a.abbr]?.[k] || ""
+        : a.years[y]?.[k]?.flag;
     const rows = areas.map((a) => ({
       ...a,
       v: value(a, key, year),
-      flag: crops.includes(key)
-        ? ag.metadata?.flags?.[a.abbr]?.[key] === "u"
-          ? "u"
-          : ""
-        : a.years[year]?.[key]?.flag,
+      flag: flag(a, key, year),
+      ...(id === "explorer"
+        ? { y: value(a, other, otherYear), yFlag: flag(a, other, otherYear) }
+        : {}),
     }));
+    const xLabel = [title, year, unit].filter(Boolean).join(" ");
+    const yLabel =
+      id === "explorer"
+        ? [label(other), otherYear, metrics[other]?.[1]]
+            .filter(Boolean)
+            .join(" ")
+        : null;
     const sorted = [...rows].sort((a, b) =>
       a.v == null ? 1 : b.v == null ? -1 : asc ? a.v - b.v : b.v - a.v,
     );
-    const max = Math.max(...rows.map((r) => r.v)),
-      min = Math.min(...rows.filter((r) => r.v != null).map((r) => r.v));
+    const values = rows.map((r) => r.v).filter(Number.isFinite);
+    const max = values.length ? Math.max(...values) : 1,
+      min = values.length ? Math.min(...values) : 0;
     const note = crops.includes(key)
-      ? ag.note + " · ha = εκτάρια. u = χαμηλή αξιοπιστία. — = μη διαθέσιμο."
+      ? ag.note + " · ha = εκτάρια. u = χαμηλή αξιοπιστία. |C = απόρρητο. — = μη διαθέσιμο."
       : fields.includes(key)
         ? housing.fields[key][1] +
           " ΕΛΣΤΑΤ · πανελλαδικά " +
@@ -351,15 +389,9 @@ function regional(ctx) {
     }
     let plot = "";
     if (id === "explorer") {
-      const y = years(other),
-        values = rows.map((a) => value(a, other, y)),
-        low = Math.min(...values),
-        high = Math.max(...values);
-      plot = `<section class="adv-sec">${menu("other", "Άξονας Υ", keys.map((k) => opt(k, label(k), other)).join(""))}
-       <p class="adv-note">${esc(label(other))} · ${y} · ${fmt(low)} – ${fmt(high)}</p>
-       <svg viewBox="0 0 360 176" class="gr-plot"><path d="M22 8V158H350" stroke="currentColor" fill="none"/>
-       ${rows.map((r, i) => `<g data-region="${i}" transform="translate(${32 + ((r.v - min) / (max - min || 1)) * 286},${146 - ((values[i] - low) / (high - low || 1)) * 122})"><title>${esc(r.name)} · ${fmt(r.v)} / ${fmt(values[i])}</title><circle r="5"/><text x="6" y="-3">${r.abbr}</text></g>`).join("")}</svg>
-       <p class="adv-note">Χ · ${esc(title)} ${year} · ${fmt(min)} – ${fmt(max)}</p></section>`;
+      plot = `<section class="adv-sec"><div class="adv-row">${menu("other", "Άξονας Υ", keys.map((k) => opt(k, label(k), other)).join(""))}
+       ${otherYears.length ? menu("otherYear", "Έτος Υ", otherYears.map((y) => opt(y, y, otherYear)).join("")) : ""}</div>
+       ${scatter(rows, xLabel, yLabel, selected, fmt)}</section>`;
     }
     if (id === "commerce" && data.traffic) {
       const traffic = data.traffic;
@@ -373,7 +405,7 @@ function regional(ctx) {
      <p class="adv-note">${esc(traffic.note)} Επιλεγμένοι κόμβοι.</p>
      ${terminals.map((m) => `<button class="gr-bar" data-terminal="${esc(m.id)}"><span>${mode === "airports" ? esc(m.id) + " · " : ""}${esc(m.name)}</span><b>${m.count === 0 ? "&lt;1.000" : fmt(m.count)}</b><i style="width:${(100 * (m.count || 0)) / peak}%"></i></button>`).join("")}</section>`;
     }
-    el.innerHTML = `<section class="adv-sec"><div class="adv-row">${keys.length > 1 ? menu("key", "Δείκτης", keys.map((k) => opt(k, label(k), key)).join("")) : ""}
+    el.innerHTML = `<section class="adv-sec"><div class="adv-row">${keys.length > 1 ? menu("key", id === "explorer" ? "Άξονας Χ" : "Δείκτης", keys.map((k) => opt(k, label(k), key)).join("")) : ""}
     ${ys.length ? menu("year", "Έτος", ys.map((y) => opt(y, y, year)).join("")) : ""}
     ${key === "wind" ? `<p class="adv-note">Σύνολο Ελλάδας · <b>${fmt(data.wind.total, "MW")}</b></p>` : ""}
     ${key === "energy" ? menu("fuel", "Πηγή", opt("", "Όλες", fuel) + resources.types.map((t) => opt(t.id, t.name, fuel)).join("")) : ""}
@@ -410,10 +442,7 @@ function regional(ctx) {
       }
       if ("sort" in d) asc = !asc;
       if ("csv" in d) {
-        const lines = [
-          ["NUTS2", "Περιφέρεια", title + " " + year + " " + unit, "Σημαία"],
-          ...sorted.map((r) => [r.abbr, r.name, r.v, r.flag || ""]),
-        ];
+        const lines = exportRows(sorted, xLabel, yLabel);
         const url = URL.createObjectURL(
           new Blob(
             [
@@ -469,11 +498,24 @@ function regional(ctx) {
       case "industry":
         industry = v;
         break;
+      case "otherYear":
+        otherYear = v;
+        break;
       case "other":
+        otherYear = "";
         other = v;
         break;
     }
     render();
+  };
+  el.onkeydown = (e) => {
+    if (
+      e.target.matches(".gr-plot [data-region]") &&
+      ["Enter", " "].includes(e.key)
+    ) {
+      e.preventDefault();
+      select(+e.target.dataset.region);
+    }
   };
   el.onmouseover = (e) => {
     const t = e.target.closest("[data-region]");
@@ -488,10 +530,11 @@ function regional(ctx) {
         year,
         id === "explorer" ? other : "",
         key === "energy" ? fuel : "",
-        key === "employment" ? industry : "",
+        key === "employment" ? "i" + industries.indexOf(industry) : "",
         id === "energy" ? genYear : "",
         asc ? "asc" : "",
         areas[selected]?.abbr,
+        id === "explorer" ? otherYear : "",
       ]
         .join(",")
         .replace(/,+$/, ""),

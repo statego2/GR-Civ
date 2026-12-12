@@ -65,8 +65,40 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   assert.equal(app.extensions.length, 5);
   app.hash.flush();
   assert.match(location.hash, /advisor=energy/);
+  app.advisors.open("economy");
+  const change = async (field, value) => {
+    const selector = "[data-field=" + field + "]";
+    const target = await find(selector);
+    target.value = value;
+    assert.equal(target.value, value);
+    target.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  await change("key", "employment");
+  await change("industry", "Ηλεκτρισμός, αέριο και κλιματισμός");
+  app.hash.flush();
+  const options = new URLSearchParams(location.hash.slice(1))
+    .get("advisor")
+    .split("~")[1];
+  app.advisors.open("economy", { options });
+  assert.equal(
+    (await find("[data-field=industry]")).value,
+    "Ηλεκτρισμός, αέριο και κλιματισμός",
+  );
   app.advisors.open("explorer");
   await find("[data-field=level]");
+  await change("other", "unemployment_pct");
+  await change("otherYear", "2022");
+  await change("year", "2021");
+  app.hash.flush();
+  assert.match(
+    decodeURIComponent(location.hash),
+    /gdp_eur_per_capita,2021,unemployment_pct,+2022/,
+  );
+  await change("other", "rice");
+  const count = Object.values(app.data.agriculture.regions).filter(
+    (r) => r.rice != null,
+  ).length;
+  assert.equal(document.querySelectorAll(".gr-plot g").length, count);
   for (const key of ["municipalities", "settlements"]) {
     const select = await find("[data-field=level]");
     select.value = key;

@@ -408,3 +408,12 @@ body.adv-tip-on #tooltip { display: none !important; }
 .gr-action{border:1px solid #d7ae665f;font-size:12px;padding:5px 9px;border-radius:4px}
 .gr-plot{display:block;width:100%;color:#e8c78199}.gr-plot g{fill:var(--adv);cursor:pointer}.gr-plot g:is(:hover,.hot){fill:#fff}.gr-plot text{fill:var(--ink);font-size:9px}
 .gr-history{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px}.gr-history b{display:block;color:var(--gold-bright)}.gr-history small{color:var(--ink-dim)}
+.gr-plot g[aria-pressed=true] circle,.gr-plot g:focus circle{stroke:var(--gold-bright);stroke-width:2;fill:#fff}
+.gr-plot g:focus-visible {outline:1px dashed var(--gold-bright)}
+.gr-plot g text {paint-order:stroke;stroke:#0e1925;stroke-width:2.5px}
+.gr-plot g:is(:hover,.hot,:focus) text {fill:var(--gold-bright)}
+@container (max-width: 390px) {
+  .adv-tabs {padding-inline:3px}
+  .adv-tabs button {width:clamp(24px,calc(10cqw - 10.6px),28px);height:30px}
+  .adv-tabs button .adv-emblem {width:22px;height:22px}
+}

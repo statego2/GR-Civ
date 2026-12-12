@@ -41,11 +41,12 @@ export function count3(n) {
 }
 
 // Formats a value of a stat ("usd" → $, "rate" → %, anything else → compact count).
+const greekCompact = new Intl.NumberFormat("el-GR", { notation: "compact", maximumSignificantDigits: 3 });
 export function fmtStat(def, v) {
   if (!fin(v)) return "–";
-  if (def.unit === "eur" || def.unit === "usd") return money(v);
   if (def.unit === "rate") return pct(v);
-  return compact(v);
+  const suffix = def.unit === "eur" || def.unit === "usd" ? " €" : "";
+  return greekCompact.format(v) + suffix;
 }
 
 // Every top-bar stat in display order: population, the yields from nation.json, unemployment.
