@@ -17,7 +17,7 @@ export const ADVISORS = [
   { id: "energy", name: "Ενέργεια", role: "Ισχύς σταθμών", color: "#d98a2b", dark: "#3a1f08", blurb: "Πηγές ενέργειας και ισχύς των καταγεγραμμένων μονάδων.", load: () => import("./views/greece.js") },
   { id: "economy", name: "Οικονομία", role: "Παραγωγή και εργασία", color: "#c9a43a", dark: "#3a2c08", blurb: "ΑΕΠ ανά κάτοικο και κλάδοι απασχόλησης ανά περιφέρεια.", load: () => import("./views/greece.js") },
   { id: "people", name: "Πληθυσμός", role: "Απογραφή", color: "#c46a4f", dark: "#3a140c", blurb: "Πού ζουν οι κάτοικοι και πώς αλλάζει ο πληθυσμός.", load: () => import("./views/greece.js") },
-  { id: "prosperity", name: "Ευημερία", role: "Εισόδημα", color: "#3f9c82", dark: "#082a22", blurb: "Διαθέσιμο εισόδημα νοικοκυριών και ανεργία.", load: () => import("./views/greece.js") },
+  { id: "prosperity", name: "Διαβίωση", role: "Εισόδημα", color: "#3f9c82", dark: "#082a22", blurb: "Εισόδημα, ανεργία, κατοικίες και σύνθεση νοικοκυριών.", load: () => import("./views/greece.js") },
   { id: "knowledge", name: "Παιδεία", role: "Εκπαίδευση", color: "#4a86d6", dark: "#0a1c3a", blurb: "Η εξέλιξη της τριτοβάθμιας εκπαίδευσης.", load: () => import("./views/greece.js") },
   { id: "land", name: "Γη", role: "Τοπίο", color: "#6e9a3c", dark: "#18280a", blurb: "Δάση, καλλιέργειες και δομημένες εκτάσεις στον χάρτη.", load: () => import("./views/greece.js") },
   { id: "seismic", name: "Σεισμοί", role: "Γεωδυναμική", color: "#8796ab", dark: "#141b26", blurb: "Επίκεντρα στην Ελλάδα και τις γειτονικές περιοχές από το 2000.", load: () => import("./views/greece.js") },
@@ -65,7 +65,7 @@ export function install(app) {
   const tip = createMapTip();
   const canvas = document.getElementById("map");
 
-  const ensureData = () => (dataP ??= Promise.all(["regions","employment","wonders","infrastructure","disasters","counties"].map(k=>app.loadData(k))).then(()=>data=app.data));
+  const ensureData = () => (dataP ??= Promise.all(["regions","employment","wonders","infrastructure","disasters","counties","wind","generation","housing"].map(k=>app.loadData(k))).then(()=>data=app.data));
 
   // --- top-bar button ---------------------------------------------------------------------------------------------
   const btn = app.ui.addTopButton({

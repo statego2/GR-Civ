@@ -1,6 +1,5 @@
 // Greek census profiles. Settlement-level education and age take precedence over municipal aggregates.
 import { esc, int, pct } from "../../format.js";
-import { compact } from "./fmt.js";
 import { CATEGORY_COLOR, figureCanvas, loadPainter } from "./figures.js";
 
 const ROWS = [
@@ -102,7 +101,7 @@ export function citizensHtml(m, data) {
     if (!row) {
       return "";
     }
-    const { keys, n, figs, natFigs } = rowModel(rd, row, nat[rd.id], groups, data.figures || {});
+    const { keys, n, figs } = rowModel(rd, row, nat[rd.id], groups, data.figures || {});
     if (!figs) return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}<p class="muted cv-note">Δεν υπάρχουν διαθέσιμα στοιχεία.</p></div>`;
     const per = row.total / n;
     const cells = [];
@@ -111,7 +110,7 @@ export function citizensHtml(m, data) {
         const sp = specs.get(`${rd.id}|${k}`);
         const mark = sp ? (sp.ratio >= 1 ? "up" : "down") : "";
         // One tab stop per category (its first figure), not one per figure.
-        cells.push(`<span class="cv-fig${mark ? ` ${mark}` : ""}" tabindex="${j ? -1 : 0}" role="img" data-k="${esc(k)}" aria-label="${esc(label[rd.id]?.[k] || k)}"></span>`);
+        cells.push(`<span class="cv-fig${mark ? ` ${mark}` : ""}" tabindex="${j ? -1 : 0}" role="button" data-k="${esc(k)}" aria-label="${esc(label[rd.id]?.[k] || k)}"></span>`);
       }
     }
     // Legend: every category, with its share, του πανελλαδικού μεριδίου and a chevron for specialists. Categories that
@@ -120,7 +119,7 @@ export function citizensHtml(m, data) {
       const sh = row.shares?.[k], us = nat[rd.id]?.shares?.[k];
       const sp = specs.get(`${rd.id}|${k}`);
       const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${sp.ratio.toFixed(1).replace(".", ",")}× του πανελλαδικού μεριδίου">${sp.ratio >= 1 ? "▲" : "▼"}</em>` : "";
-      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (Ελλάδα ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Κάτω από το όριο απεικόνισης."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
+      return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" role="button" tabindex="${figs[k] ? -1 : 0}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (Ελλάδα ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Κάτω από το όριο απεικόνισης."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
     }).join("");
     // U.S. comparison bar (shares), aligned with the figures' order.
     const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="Ελλάδα · με την ίδια σειρά"><span>ΕΛ</span><div>${keys.map((k) => {
@@ -208,6 +207,13 @@ export function mountCitizens(host, m, data) {
       if (el) show(el.dataset.k);
     });
     rowEl.addEventListener("focusout", () => show(pinned));
+    rowEl.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const item = e.target.closest("[data-k]");
+      if (!item) return;
+      e.preventDefault();
+      item.click();
+    });
     // A tap pins the category (phones have no hover); another tap on it lets go.
     rowEl.addEventListener("click", (e) => {
       const el = e.target.closest("[data-k]");

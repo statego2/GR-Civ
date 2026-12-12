@@ -69,7 +69,7 @@
 .cv-big .cv-sub, .cv-growth { font-size: 12px; color: var(--ink-dim); }
 .cv-growth small { color: var(--ink-dim); font-size: 11px; }
 
-.cv-ranks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 10px; }
+.cv-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 4px; margin-top: 10px; }
 .cv-rank { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: help; text-align: center; }
 .cv-medal {
   display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 4px; border-radius: 50%;
@@ -427,4 +427,25 @@ button.cv-cmp-n:hover { color: #fff3cf; text-decoration-color: var(--gold); }
 @media (max-width: 480px) {
   .cv-tabs button { flex: 1 1 auto; padding: 5px 4px; }
   .cv-tabs button:not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+
+/* Preserve the full Greek labels and keep all six navigation targets in a narrow dock. */
+.cv-kind { padding-right: 35px; letter-spacing: .15em; }
+.cv-name, .cv-full, .cv-gdp .lbl, .cv-cz-chip span, .cv-dc-t b, .cv-stat .sl { overflow-wrap: anywhere; hyphens: auto; }
+.cv-gdp { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cv-gdp > div { min-width: 0; padding: 7px 5px; }
+.cv-gdp b { font-size: clamp(13px, 4vw, 16px); }
+.cv-gdp .lbl, .cv-cz-chip span { letter-spacing: .03em; }
+.cv-tabs button:not(.on) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cv-tabs button { flex: 1 1 auto; padding: 6px 4px; min-height: 34px; }
+.cv-cmp-r { grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cv-cmp-h { letter-spacing: 0; }
+.cv-cmp-n, .cv-bld-n { white-space: normal; overflow-wrap: anywhere; }
+.cv-cz-k, .cv-fig { cursor: pointer; }
+.cv-cz-row .cv-cz-k:focus-visible { outline: 1px solid var(--gold-bright); outline-offset: 2px; }
+@media (max-width: 360px) {
+  .cv-tabs button { font-size: 10px; padding: 4px 2px; }
+  .cv-cmp-h { font-size: 8.5px; }
+  .cv-gdp b { font-size: 12px; }
 }

@@ -1,6 +1,6 @@
 // The Almanac: what every number means and exactly where it comes from.
 import { resolveTables } from "../terrain.js";
-import { esc } from "../format.js";
+import { esc, pct } from "../format.js";
 import { parseHex, luminance } from "../color.js";
 import { icon, glyph } from "./icon.js";
 
@@ -11,6 +11,10 @@ const inkOn = (hex) => {
 };
 const CATEGORY = { energy: "Ενέργεια", mineral: "Ορυκτά", agri: "Γεωργία", other: "Λοιποί πόροι" };
 const LABEL = { "About this map": "Ο χάρτης", Yields: "Δείκτες", States: "Περιφέρειες", Terrain: "Έδαφος", Lenses: "Φακοί", Resources: "Πόροι", Sources: "Πηγές" };
+const rangeText = (l) => {
+  const values = l.domain.map((v) => l.format === "pct" ? pct(v) : v.toLocaleString("el-GR", { maximumFractionDigits: 2 }));
+  return values.join(" έως ") + (l.unit && l.format !== "pct" ? " " + l.unit : "");
+};
 const SCALES = { linear: "γραμμική", log: "λογαριθμική" };
 
 export function initPedia(data) {
@@ -88,8 +92,8 @@ export function initPedia(data) {
           <div class="lens-entry"><div class="le-ic">${glyph(l, 26)}</div><div>
           <h4>${esc(l.name)}</h4><p>${esc(l.description || "")}<br>
           <i class="le-ramp" style="background:linear-gradient(90deg, ${(l.ramp || []).map(esc).join(",")})"></i>
-          <span class="muted">Κλίμακα ${esc(SCALES[l.scale] || l.scale)} · ${l.domain[0].toLocaleString("el-GR")}–${l.domain[1].toLocaleString("el-GR")} ${esc(l.unit || "")}${
-            l.higher_is === "good" ? " · ευνοϊκές οι υψηλές τιμές" : l.higher_is === "bad" ? " · ευνοϊκές οι χαμηλές τιμές" : ""}${l.source ? " · " + esc(srcName(l.source)) : ""}</span></p></div></div>`).join("")}`;
+          <span class="muted">Κλίμακα ${esc(SCALES[l.scale] || l.scale)} · ${esc(rangeText(l))}${
+            l.higher_is === "good" ? " · ευνοϊκές οι υψηλές τιμές" : l.higher_is === "bad" ? " · ευνοϊκές οι χαμηλές τιμές" : ""}${l.source ? " · " + esc(srcName(l.group === "jobs" ? "sam04" : l.source)) : ""}</span></p></div></div>`).join("")}`;
       }).join("")}`,
     Resources: () => {
       const r = data.resources;

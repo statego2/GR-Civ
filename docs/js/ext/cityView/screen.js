@@ -1,6 +1,6 @@
 // Greek settlement detail. Settlement, municipal and regional measurements are labelled separately.
 import { dollars, esc, int, pct } from "../../format.js";
-import { compact, money, popShort, yieldValue } from "./fmt.js";
+import { compact, money, popShort } from "./fmt.js";
 import { icon, glyph } from "../../ui/icon.js";
 import { css } from "../../color.js";
 import { isCapital } from "../../world.js";
@@ -79,7 +79,7 @@ function header(m) {
     </div>
   </header>
   <nav class="cv-tabs" aria-label="Ενότητες οικισμού">
-    ${TABS.map(([id, label, ic]) => `<button type="button" data-tab="${id}">${icon(ic, "•", { size: 14 })}<span>${label}</span></button>`).join("")}
+    ${TABS.map(([id, label, ic]) => `<button type="button" data-tab="${id}" title="${esc(label)}" aria-label="${esc(label)}">${icon(ic, "•", { size: 14 })}<span>${label}</span></button>`).join("")}
   </nav>`;
 }
 
@@ -109,7 +109,7 @@ function citizens(m) {
     <div class="cv-counties" data-counties><p class="muted cv-note">Φόρτωση στοιχείων δήμου…</p></div>
     ${r ? `<h4 class="cv-h4">Περιφέρεια · ${esc(r.name)}</h4><div class="cv-stats">
       ${row("unemployment", "😐", "Ανεργία · 2025", r.unemployment, n.unemployment, (x) => pct(x), "low")}
-      ${row("l-income", "💶", "Εισόδημα ανά κάτοικο · 2023", r.incomePerCapita, n.incomePerCapita, dollars, "high")}
+      ${row("l-income", "💶", "Διαθέσιμο εισόδημα ανά κάτοικο · 2023", r.incomePerCapita, n.incomePerCapita, dollars, "high")}
       ${row("l-bachelors", "🎓", "Πτυχιούχοι 25–64 · 2025", r.tertiary, n.tertiary, (x) => pct(x), "high", 1)}
     </div>` : ""}
     ${m.tiles.some((t) => t.land) ? `<div class="cv-legend-tiles">${tileLegend(m)}<p>Κυρίαρχη κάλυψη γης στα επιλεγμένα εξάγωνα · ESA WorldCover 2021.</p></div>` : ""}
@@ -169,7 +169,7 @@ function economy(m) {
     <div class="cv-gdp">
       <div><span class="lbl">ΑΕΠ</span><b>${money(c.gdp)}</b></div>
       <div><span class="lbl">Ανά κάτοικο</span><b>${dollars(c.gdp_per_capita)}</b></div>
-      <div><span class="lbl">Μερίδιο στο ΑΕΠ</span><b>${Number.isFinite(c.gdp) && n.gdp ? pct(c.gdp / n.gdp, 2) : "–"}</b></div>
+      <div><span class="lbl">Στο ΑΕΠ Ελλάδας</span><b>${Number.isFinite(c.gdp) && n.gdp ? pct(c.gdp / n.gdp, 2) : "–"}</b></div>
     </div>
     ${gi.length ? `<h4 class="cv-h4">Ακαθάριστη προστιθέμενη αξία</h4>
     <div class="cv-inds">${gi.map(gdpRow).join("")}</div>
@@ -274,7 +274,7 @@ function compare(m) {
 }
 
 function footer(m) {
-  return `<div class="cv-foot">ΕΛΣΤΑΤ · Απογραφή 2021 και Eurostat. Κατάταξη μεταξύ ${m.cityList.length} χαρτογραφημένων οικισμών με διαθέσιμα στοιχεία.
+  return `<div class="cv-foot">ΕΛΣΤΑΤ · Απογραφή 2021 και Eurostat. Από τους ${m.cityList.length} χαρτογραφημένους οικισμούς, κάθε κατάταξη περιλαμβάνει όσους διαθέτουν τον αντίστοιχο δείκτη.
     <a href="#" data-pedia>Άτλας ›</a></div>`;
 }
 
@@ -348,7 +348,10 @@ export function render(el, m, h) {
     let k = 0;
     secs.forEach((s, j) => { if (s.offsetTop <= y) k = j; });
     if (el.scrollTop + el.clientHeight >= el.scrollHeight - 4) k = secs.length - 1;
-    tabs.forEach((t, j) => t.classList.toggle("on", j === k));
+    tabs.forEach((t, j) => {
+      t.classList.toggle("on", j === k);
+      t.setAttribute("aria-current", j === k ? "location" : "false");
+    });
   };
   el.onscroll = spy;
   spy();

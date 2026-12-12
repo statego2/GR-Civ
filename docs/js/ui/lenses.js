@@ -1,6 +1,6 @@
 // Lens dock: a quick row (Terrain + the 3 most recent lenses), a grouped lens picker, and a rich legend with a
 // histogram of hex values whose ramp can be hovered or dragged to highlight a band of values on the map.
-import { compact, esc, money, pct } from "../format.js";
+import { compact, esc, dollars, pct } from "../format.js";
 import { lensScale } from "../world.js";
 import { rampColor, parseHex } from "../color.js";
 import { icon, glyph } from "./icon.js";
@@ -17,12 +17,12 @@ export function formatLensValue(lens, v) {
   switch (lens.format) {
     case "category": return lens.categories?.[Math.round(v)]?.name ?? "χωρίς στοιχεία";
     case "eur":
-    case "usd": return money(v);
+    case "usd": return dollars(v);
     case "pct": return pct(v, 1);
     case "minutes": return Math.round(v) + " λεπτά";
     case "years": return shortNumber(v) + " έτη";
   }
-  if (lens.unit?.includes("€")) return money(v);
+  if (lens.unit?.includes("€")) return dollars(v);
   return shortNumber(v) + (lens.unit ? " " + lens.unit : "");
 }
 
@@ -34,7 +34,7 @@ export function formatLensTick(lens, t, k = -1) {
   const v = lens.format === "int" && Number.isFinite(raw) ? Math.round(raw) : raw; // a count never reads "4.5"
   const short = (lens.format === "int" || lens.format === "float") && lens.unit && lens.unit.length > 4
     ? { ...lens, unit: null } : lens;
-  let s = formatLensValue(short, v);
+  let s = lens.format === "eur" ? (v / 1000).toLocaleString("el-GR", { maximumFractionDigits: 1 }) + "K" : formatLensValue(short, v);
   const zero = Number.isFinite(v) && Math.abs(v) < 1e-9;
   if (zero) s = s.replace(/^0[,.]0+(?!\d)/, "0");
   if (k === 0 && !zero) s = "≤ " + s;
@@ -114,7 +114,7 @@ export function initLensDock(opts) {
     if (lenses.some((l) => !known.has(l.group))) groups.push({ id: "__other", name: "Άλλοι" });
     const tile = (l) => `<button class="lp-tile ${isActive(l) ? "active" : ""}" data-id="${esc(l.id ?? "")}" aria-pressed="${isActive(l)}"
         title="${esc(l.description || l.name)}">
-        <span class="lp-ic">${glyph(l, 20)}</span><span class="lp-nm">${esc(l.name)}</span>
+        <span class="lp-ic">${glyph(l, 20)}</span><span class="lp-nm" style="white-space:normal;overflow-wrap:anywhere;line-height:1.2">${esc(l.name)}</span>
         ${l.ramp ? `<i class="lp-ramp" style="background:linear-gradient(90deg, ${rampStops(l)})"></i>` : `<i class="lp-ramp terrain"></i>`}
       </button>`;
     const sec = (g, items) => !items.length ? "" : `<section class="lp-group"><h4>${icon(g.icon || `g-${g.id}`, "", { size: 14 })}${esc(g.name)}</h4>
@@ -199,9 +199,9 @@ export function initLensDock(opts) {
   }
 
   function sourceLine(lens) {
-    const src = sources.find((s) => s.id === lens.source);
-    const name = src ? src.publisher && src.title?.length > 44 ? src.publisher : src.title : lens.source;
-    const vintage = src?.vintage || lensFile?.vintage || "";
+    const src = sources.find((s) => s.id === (lens.group === "jobs" ? "sam04" : lens.source));
+    const name = src?.publisher || src?.title || lens.source;
+    const vintage = lens.vintage || src?.vintage || lensFile?.vintage || "";
     return [name, vintage].filter(Boolean).map(esc).join(" · ");
   }
 

@@ -1,6 +1,7 @@
 // Census geography uses projected coordinates, independently of the stylized hex grid.
 // The map layers are cached by main.js. Only visible polygons are converted to Path2D.
 import { esc } from "../../format.js";
+import { parseHash } from "../../app/urlstate.js";
 
 const MODE = "geography";
 const format = new Intl.NumberFormat("el-GR");
@@ -45,8 +46,8 @@ function pointIndex(points) {
 function addStyles() {
   const style = document.createElement("style");
   style.textContent = `
-    .geo-info { padding:18px 17px 30px; line-height:1.55; font-size:13px; overflow-wrap:anywhere; }
-    .geo-info .geo-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .geo-info { padding:0 17px 30px; line-height:1.55; font-size:13px; overflow-wrap:anywhere; }
+    .geo-info .geo-header { position:sticky; top:0; z-index:1; background:linear-gradient(180deg,#1f3042,#132231); border-bottom:1px solid var(--line); padding:9px 16px; margin:0 -17px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .geo-info .geo-label { color:var(--ink-dim); font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
     .geo-info h2 { font:normal 23px/1.26 var(--serif); color:var(--gold-bright); margin:9px 0 7px; }
     .geo-info .geo-count { font:normal 30px/1.25 var(--serif); color:var(--gold-bright); margin-top:16px; }
@@ -63,7 +64,21 @@ function addStyles() {
     .geo-info .geo-stats button { font:inherit; border:0; background:none; cursor:pointer; text-align:left; color:var(--gold-bright); padding:0; }
     .geo-info .geo-stats button:hover { text-decoration:underline; }
     .geo-info .geo-foot { font-size:11px; margin:18px 0 5px; }
-    .geo-info a { color:var(--gold-bright); }
+     .geo-info a { color:var(--gold-bright); }
+    .geo-info [data-do=focus] { margin-left:auto; }
+    .geo-info h2:focus { outline:none; }
+    .geo-info .geo-row span { min-width:0; }
+    .geo-info :is(button,summary,a) { scroll-margin-block:68px 12px; }
+    .geo-info .geo-row b,.geo-info .geo-stats dd { white-space:nowrap; }
+    @media (max-width:700px), (pointer:coarse) {
+      .geo-info .geo-header { padding-block:5px; }
+      .geo-info .geo-action,.geo-info .geo-row,.geo-info .geo-header button { min-height:44px; }
+      .geo-info .geo-header button { min-width:44px; justify-content:center; }
+      .geo-info .geo-stats button { min-height:35px; }
+      .geo-info .geo-header .geo-label { font-size:10px; letter-spacing:.03em; }
+      .geo-info .geo-count { margin-top:10px; font-size:26px; }
+      .geo-info h2 { font-size:21px; }
+    }
   `;
   document.head.append(style);
 }
@@ -103,14 +118,32 @@ export function install(app) {
       },
     });
 
+  // A deep link can arrive before either JSON file. Keep the requested id in
+  // the URL, and ignore stale resolutions if another selection supersedes it.
+  let pending = null;
   function select(id, fly = true) {
     const key = String(id);
-    if (!ready) return loaded.then(() => ready && select(key, fly));
+    if (!ready) {
+      const request = { id: key };
+      pending = request;
+      return loaded.then(() => {
+        if (pending !== request) return false;
+        pending = null;
+        return ready && select(key, fly);
+      });
+    }
+    pending = null;
     if (!places.has(key) && !municipalities.has(key)) {
+      if (app.mode === MODE) app.setMode(null);
       app.ui.toast("Η περιοχή δεν βρέθηκε.");
       return false;
     }
+    // A cold #place=…&at=… already positioned the camera before install().
+    // Docking starts an automatic pan. Cancel just this pan so reloading the
+    // same link repeatedly does not shift the stored viewport each time.
+    const preserveCamera = !fly && !app.cam.moving;
     app.setMode(MODE, { id: key, fly });
+    if (preserveCamera && app.cam.flight) app.cam.stop();
     return true;
   }
 
@@ -165,6 +198,7 @@ export function install(app) {
     const unlocated = m.settlements.some(([code]) => !located(places.get(code)));
     dock.innerHTML = `<article class="geo-info">
       <div class="geo-header"><div class="geo-label">${p ? "Οικισμός" : id === "9901" ? "Αυτοδιοίκητη περιοχή" : "Δήμος"}</div>
+        <button type="button" class="btn" data-do="focus" title="Εστίαση στον χάρτη">Εστίαση</button>
         <button type="button" class="btn btn-icon" data-do="close" aria-label="Κλείσιμο">✕</button></div>
       <h2 tabindex="-1">${esc(active.name)}</h2>
       <div>${esc(region.name)}</div>
@@ -185,6 +219,10 @@ export function install(app) {
       <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a><br>Τα όρια είναι απλοποιημένα για στατιστική απεικόνιση.</p>
     </article>`;
     if (!p) showStatistics(dock.querySelector("[data-geo-stats]"), m);
+    function focusMap() {
+      if (located(p)) app.flyTo(p.x, p.y, Math.max(app.cam.scale, 14), 550);
+      else app.fitBounds(...m.box, { maxScale: 24, ms: 600 });
+    }
     dock.scrollTop = 0;
     dock.querySelector("h2").focus({ preventScroll: true });
     dock.querySelector("article").onclick = (e) => {
@@ -199,6 +237,9 @@ export function install(app) {
         return;
       }
       switch (btn.dataset.do) {
+        case "focus":
+          focusMap();
+          break;
         case "close":
           app.setMode(null);
           break;
@@ -215,10 +256,7 @@ export function install(app) {
           break;
       }
     };
-    if (fly) {
-      if (located(p)) app.flyTo(p.x, p.y, Math.max(app.cam.scale, 14), 550);
-      else app.fitBounds(...m.box, { maxScale: 24, ms: 600 });
-    }
+    if (fly) focusMap();
     refresh();
   }
 
@@ -231,15 +269,17 @@ export function install(app) {
     },
   });
   app.on("select", (sel) => {
+    if (sel) pending = null;
     if (sel && app.mode === MODE) app.setMode(null);
   });
   app.on("mapclick", (ev) => {
     if (app.mode === MODE && !["municipalities", "settlements"].includes(ev.layer)) app.setMode(null);
   });
   app.hash.register("place", {
-    get: () => active?.id ?? null,
+    get: () => pending?.id ?? active?.id ?? null,
     set(id) {
-      if (id) select(id, !app.hash.value("at"));
+      pending = null;
+      if (id) select(id, !parseHash("#at=" + encodeURIComponent(app.hash.value("at") ?? "")).at);
       else if (app.mode === MODE) app.setMode(null);
     },
   });

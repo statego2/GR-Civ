@@ -19,7 +19,7 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
       const v = yields?.[y.key];
       const r = ranks?.[y.key];
       const label = y.key === "gold" ? "ΑΕΠ" : y.label;
-      return `<div class="yield-tile" title="${esc(y.label)}${y.key === "gold" ? " (ΑΕΠ)" : ""}: ${esc(y.description || "")}">
+      return `<div class="yield-tile" title="${esc(y.label)}: ${esc(y.description || "")}">
         <div class="ico" style="color:${esc(y.color)}">${glyph(y, 20)}</div>
         <div class="val" style="color:${esc(y.color)}">${yieldValue(y, v)}</div>
         <div class="lbl">${esc(label)}</div>
@@ -83,7 +83,7 @@ export function industries(o, nation, limit = 0) {
       const tip = `Το μερίδιο του κλάδου στην απασχόληση είναι ${lq.toFixed(1).replace('.', ',')} φορές το αντίστοιχο πανελλαδικό`;
       const badge = lq >= 1.3 ? `<span class="lq hi" title="${tip}">×${lq.toFixed(1).replace(".", ",")}</span>`
         : lq <= 0.6 ? `<span class="lq lo" title="${tip}">×${lq.toFixed(1).replace(".", ",")}</span>` : "";
-      return `<div class="ind"><span aria-hidden="true">${icon(`i-${k}`, DISTRICT_ICON[k] || "•")}</span>
+      return `<div class="ind"><span aria-hidden="true">${icon(`i-${({industry:"manufacturing",public:"public_admin",commerce:"retail"})[k] || k}`, DISTRICT_ICON[k] || "•")}</span>
         <span>${esc(nation.industries?.[k] || k)}${badge}</span><span class="n">${compact(v)} · ${pct(share, 0)}</span>
         <div class="bar"><i style="width:${(share / maxShare) * 100}%;background:${lq >= 1.3 ? "#9fd76a" : "#c9a45c"}"></i></div></div>`;
     })
@@ -107,7 +107,7 @@ export function growthSpan(o, n = null) {
 }
 
 export const popLine = (o, extra = "") =>
-  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> κάτοικοι${Number.isFinite(o.employed) ? ` · ${int(o.employed)} απασχολούμενοι` : ""}${extra}</div>`;
+  `<div class="cp-pop">${icon("pop", "👥", { size: 16 })} <b>${int(o.population)}</b> κάτοικοι (2021)${extra}${Number.isFinite(o.employed) ? ` · ${int(o.employed)} απασχολούμενοι (2024)` : ""}</div>`;
 
 /**
  * Fill and show the panel.

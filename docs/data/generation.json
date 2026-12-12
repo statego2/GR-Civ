@@ -1,0 +1,79 @@
+{
+  "unit": "GWh",
+  "source": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nrg_bal_peh?geo=EL&unit=GWH&nrg_bal=GEP&sinceTimePeriod=2022&untilTimePeriod=2025",
+  "updated": "2026-12-10T23:00:00+0100",
+  "labels": {
+    "gas": "Φυσικό αέριο",
+    "solar": "Φωτοβολταϊκά",
+    "wind": "Αιολικά",
+    "oil": "Πετρέλαιο και προϊόντα του",
+    "hydro": "Υδροηλεκτρικά",
+    "lignite": "Λιγνίτης",
+    "bio": "Βιοενέργεια",
+    "pumped": "Αντλησιοταμίευση",
+    "waste": "Μη ανανεώσιμα απόβλητα"
+  },
+  "years": {
+    "2022": {
+      "total": 52670.34,
+      "byType": {
+        "gas": 19142.093,
+        "solar": 7140.0,
+        "wind": 10883.25,
+        "oil": 5124.658,
+        "hydro": 3855.192,
+        "lignite": 5756.805,
+        "bio": 568.604,
+        "pumped": 144.608,
+        "waste": 55.13
+      },
+      "renewables": 22447.046
+    },
+    "2023": {
+      "total": 49913.06,
+      "byType": {
+        "gas": 15979.114,
+        "solar": 8889.999,
+        "wind": 11021.764,
+        "oil": 4689.45,
+        "hydro": 3815.328,
+        "lignite": 4590.612,
+        "bio": 654.851,
+        "pumped": 229.142,
+        "waste": 42.8
+      },
+      "renewables": 24381.942
+    },
+    "2024": {
+      "total": 57925.987,
+      "byType": {
+        "gas": 21529.23,
+        "solar": 11259.999,
+        "wind": 12136.202,
+        "oil": 4894.99,
+        "hydro": 3581.68,
+        "lignite": 3269.523,
+        "bio": 714.775,
+        "pumped": 485.898,
+        "waste": 53.69
+      },
+      "renewables": 27692.656
+    },
+    "2025": {
+      "total": 60427.41,
+      "byType": {
+        "gas": 23688.021,
+        "solar": 13170.0,
+        "wind": 11500.0,
+        "oil": 4542.594,
+        "hydro": 3367.555,
+        "lignite": 2746.337,
+        "bio": 815.74,
+        "pumped": 597.163,
+        "waste": 0.0
+      },
+      "renewables": 28853.295
+    }
+  },
+  "note": "Eurostat · Ακαθάριστη παραγωγή ηλεκτρικής ενέργειας στην Ελλάδα. Η αντλησιοταμίευση εμφανίζεται χωριστά από τις ανανεώσιμες πηγές."
+}

@@ -18,7 +18,7 @@ const ADVISOR_FOR = {
   gold: [{ id: "economy", label: "Οικονομία" }],
   food: [{ id: "land", label: "Γη" }, { id: "economy", label: "Πρωτογενής τομέας", industry: "agriculture" }],
   production: [{ id: "economy", label: "Βιομηχανία", industry: "industry" }, { id: "energy", label: "Ενέργεια" }],
-  science: [{ id: "knowledge", label: "Γνώση" }],
+  science: [{ id: "knowledge", label: "Παιδεία" }],
   culture: [{ id: "culture", label: "Πολιτισμός" }],
   unemployment: [{ id: "prosperity", label: "Ευημερία" }],
 };
@@ -79,7 +79,10 @@ const industryLabel = (nation, k, gdp = false) => {
   const full = (gdp ? nation.gdp_industries?.[k] : null) || nation.industries?.[k] || (k === "government" ? "Δημόσια διοίκηση" : k);
   return { label: full.replace(/\s*\(.*\)\s*$/, ""), full };
 };
-const industryIcon = (k) => (hasIcon(`i-${k}`) ? `i-${k}` : k === "government" && hasIcon("i-public_admin") ? "i-public_admin" : null);
+const industryIcon = (k) => {
+  const name = ({ public: "public_admin", industry: "manufacturing", commerce: "retail" })[k] || k;
+  return hasIcon(`i-${name}`) ? `i-${name}` : null;
+};
 
 // Areas the leaderboards rank: states (index into states.json = world.json states) and metro areas.
 function areas(states, cities) {
@@ -127,7 +130,7 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
   const n = nation.nation || {};
   const { st, metros } = areas(states, cities);
   const scope = { label: "Περιφέρειες", note: "" };
-  const fmt = (v) => fmtStat(def, v);
+  const fmt = (v) => def.unit === "rate" ? pct(v) : def.unit === "eur" ? dollars(v) : int(v);
   const rep = {
     key, def, total: def.value, totalText: fmt(def.value), context: [], definition: def.description, source: def.source,
     breakdown: null, boards: { note: "", statesNote: scope.note, modes: [] }, lens: null, scope,
@@ -135,7 +138,7 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
   const lensId = LENS_FOR[key];
   const lens = lensId && Array.isArray(lenses) ? lenses.find((l) => l.id === lensId) : null;
   if (lens) {
-    const vintage = lens.vintage || "";
+    const vintage = lens.note || lens.vintage || "";
     rep.lens = { id: lens.id, name: lens.name || lens.id, unit: lens.unit || "", vintage };
   }
 
@@ -143,6 +146,31 @@ export function buildReport(key, { nation, states, cities, lenses, lensVintage }
   else if (key === "unemployment") reportUnemployment(rep, n, st, metros);
   else if (key === "gold") reportGold(rep, nation, n, st, metros);
   else reportJobs(rep, def, nation, n, st, metros);
+  // Every municipality has at least one selectable settlement. Group by code so Athens and
+  // multi-settlement municipalities each contribute exactly one entry to this ranking.
+  if (key !== "population" && key !== "gold") {
+    const byCode = new Map();
+    for (const { o } of metros) {
+      if (!o.municipality || (byCode.get(o.municipality)?.o.population ?? -1) >= o.population) continue;
+      byCode.set(o.municipality, { kind: "city", ref: o.id, name: o.municipalityName, sub: o.regionName, o });
+    }
+    const municipalities = [...byCode.values()];
+    const value = (o) => key === "unemployment" ? o.countyUnemployment : o.countyYields?.[key];
+    const share = (o) => ratio(value(o), o.countyEmployed);
+    const rate = { fmt: pct, exact: (v) => pct(v, 2) };
+    for (const mode of rep.boards.modes) {
+      const rel = mode.id === "rel";
+      mode.metros = key === "unemployment"
+        ? rank(municipalities, value, { ...rate, asc: rel })
+        : rank(municipalities, rel ? share : value, rel ? rate : {});
+      mode.localLabel = rel && key !== "unemployment" ? "Μερίδιο" : mode.label;
+    }
+    rep.boards.local = true;
+    rep.boards.localNote = "Δήμοι · ΕΛΣΤΑΤ 2021. " + (key === "unemployment"
+      ? "Άνεργοι στο εργατικό δυναμικό της απογραφής."
+      : "Απασχολούμενοι κάτοικοι ανά κλάδο και μερίδιο στην απασχόληση του δήμου.")
+      + " Η επιλογή ανοίγει τα στοιχεία της περιοχής.";
+  }
   rep.boards.modes = rep.boards.modes.filter((m) => m.states.length || m.metros.length);
   return rep;
 }
@@ -351,14 +379,14 @@ export function initYieldReports(opts) {
         <div class="yr-controls">
           <div class="yr-tabs" role="tablist" aria-label="Περιοχές">
             <button role="tab" id="yr-tab-states" data-tab="states" aria-controls="yr-board" aria-selected="${tab === "states"}" tabindex="${tab === "states" ? 0 : -1}" ${hasStates ? "" : "disabled"}>Περιφέρειες</button>
-            <button role="tab" id="yr-tab-metros" data-tab="metros" aria-controls="yr-board" aria-selected="${tab === "metros"}" tabindex="${tab === "metros" ? 0 : -1}" ${hasMetros ? "" : "disabled"}>Οικισμοί</button>
+            <button role="tab" id="yr-tab-metros" data-tab="metros" aria-controls="yr-board" aria-selected="${tab === "metros"}" tabindex="${tab === "metros" ? 0 : -1}" ${hasMetros ? "" : "disabled"}>${rep.boards.local ? "Δήμοι" : "Οικισμοί"}</button>
           </div>
           ${modes.length > 1 ? `<div class="yr-modes" role="group" aria-label="Κριτήριο">${modes
-            .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}">${esc(x.label)}</button>`).join("")}</div>` : ""}
+            .map((x) => `<button data-mode="${x.id}" aria-pressed="${x.id === mode}">${esc(tab === "metros" && x.localLabel || x.label)}</button>`).join("")}</div>` : ""}
         </div>
         <p class="yr-note yr-hint">${esc(hintText(m))}</p>
         <div id="yr-board" role="tabpanel" aria-labelledby="yr-tab-${tab}">${boardHtml(m?.[tab])}</div></section>` : ""}
-      ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">Μονάδα φακού · ${esc(rep.lens.unit || rep.lens.name)}${rep.lens.vintage ? ` (${esc(rep.lens.vintage)})` : ""}.</p>
+      ${rep.lens ? `<div class="yr-foot"><p class="yr-note yr-lens-note">Σχετικός φακός · ${esc(rep.lens.name)}${rep.lens.vintage ? ` (${esc(rep.lens.vintage)})` : ""}.</p>
         <button class="btn yr-lens" data-lens="${esc(rep.lens.id)}">${icon("layers", "🗺️", { size: 14 })}Χάρτης · ${esc(rep.lens.name)}</button></div>` : ""}
       ${advisorButtons(rep.key)}`;
   }
@@ -373,6 +401,7 @@ export function initYieldReports(opts) {
 
   // The ranking's hint, plus (on the States tab) which states are ranked.
   function hintText(m) {
+    if (tab === "metros" && current.rep.boards.local) return current.rep.boards.localNote;
     const parts = [m?.hint || ""];
     if (tab === "states" && current.rep.boards.statesNote) parts.push(current.rep.boards.statesNote);
     return parts.filter(Boolean).join(" ");
@@ -388,7 +417,11 @@ export function initYieldReports(opts) {
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = on ? 0 : -1;
     });
-    pop.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    pop.querySelectorAll("[data-mode]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+      const option = current.rep.boards.modes.find((x) => x.id === b.dataset.mode);
+      b.textContent = tab === "metros" && option.localLabel || option.label;
+    });
     const hint = pop.querySelector(".yr-hint");
     if (hint) hint.textContent = hintText(m);
     const board = pop.querySelector("#yr-board");
@@ -474,7 +507,11 @@ export function initYieldReports(opts) {
     if (t.dataset.kind === "city") {
       const city = cityById.get(t.dataset.ref);
       if (!city) return close();
+      const municipality = current.rep.boards.local && city.municipality;
       close(false);
+      if (municipality && window.__app?.geography?.selectMunicipality) {
+        return window.__app.geography.selectMunicipality(municipality);
+      }
       return opts.onCity?.(city);
     }
   });

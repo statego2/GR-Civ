@@ -12,13 +12,13 @@ const metrics={
   population:["Μόνιμοι κάτοικοι",""],change:["Μεταβολή από το 2011","%"],
   density:["Πυκνότητα","κάτ./χλμ²"],
   forest:["Δέντρα","%"],crop:["Καλλιέργειες","%"],developed:["Δομημένες εκτάσεις","%"],shrub:["Θάμνοι","%"],
-  energy:["Καταγεγραμμένη ισχύς","MW"],culture:["Θέσεις UNESCO",""],airports:["Αεροδρόμια",""],ports:["Λιμάνια",""]
+  wind:["Αιολική ισχύς","MW"],energy:["Ισχύς σταθμών δείγματος WRI","MW"],culture:["Θέσεις UNESCO",""],airports:["Αεροδρόμια",""],ports:["Λιμάνια",""]
 };
 const options={
   economy:["gdp_eur_per_capita","agri_forestry_fishing_thousands","employment"],
   prosperity:["disposable_eur_per_capita","unemployment_pct"],
   people:["population","change","density"],knowledge:["tertiary_pct"],
-  land:["forest","crop","developed","shrub"],energy:["energy"],
+  land:["forest","crop","developed","shrub"],energy:["wind","energy"],
   culture:["culture"],commerce:["nights","airports","ports"],explorer:Object.keys(metrics)
 };
 const opt=(k,label,sel)=>`<option value="${esc(k)}" ${sel===k?"selected":""}>${esc(label)}</option>`;
@@ -47,6 +47,11 @@ export function mount(ctx){
  const {data,app,link,el,advisor}=ctx,id=advisor.id;
  if(id==="seismic")return earthquakes(ctx);
  const world=data.world,states=world.states,keys=options[id],resources=data.resources;
+ let genYear=Object.keys(data.generation.years).at(-1);
+ const housing=data.housing;
+ const fields=Object.keys(housing.fields);
+ for(const k of fields)metrics[k]=[housing.fields[k][0],"%"];
+ if(id==="prosperity"||id==="explorer")keys.push(...fields.filter(k=>!keys.includes(k)));
  const industries=Object.keys(Object.values(data.employment)[0]);
  const municipalities=data.counties.rows.map(row=>Object.fromEntries(data.counties.columns.map((k,i)=>[k,row[i]])));
  const areas=states.map((s,i)=>({
@@ -61,6 +66,8 @@ export function mount(ctx){
  };
  function value(a,k,y){
    if(a.years[y]?.[k])return a.years[y][k].value;
+   if(fields.includes(k))return housing.stats[a.fips][k]*100;
+   if(k==="wind")return data.wind.byRegion[a.abbr];
    if(k==="employment")return sum(a.ms.map(m=>data.employment[m.geoid]?.[industry]??0));
    if(k==="energy")return sum(sites(a,k).map(r=>r.value));
    if(["airports","ports","culture"].includes(k))return sites(a,k).length;
@@ -71,7 +78,7 @@ export function mount(ctx){
    if(k==="density")return pop/sum(a.ms.map(m=>m.land_km2));
    return null;
  }
- function years(k){return yearsFor(k).at(-1)||(["population","density","change","employment","crop","forest","shrub","developed"].includes(k)?"2021":"");}
+ function years(k){if(fields.includes(k))return "2021";return yearsFor(k).at(-1)||(["population","density","change","employment","crop","forest","shrub","developed"].includes(k)?"2021":"");}
  const label=k=>metrics[k]?.[0]||"Απασχόληση ανά κλάδο";
  const high=i=>({states:new Set([i]),label:areas[i].name});
  function render(){
@@ -80,11 +87,22 @@ export function mount(ctx){
    const rows=areas.map(a=>({...a,v:value(a,key,year),flag:a.years[year]?.[key]?.flag}));
    const sorted=[...rows].sort((a,b)=>asc?a.v-b.v:b.v-a.v);
    const max=Math.max(...rows.map(r=>r.v)),min=Math.min(...rows.map(r=>r.v));
-   const note=ys.length?"Eurostat · NUTS 2 · p προσωρινό στοιχείο, b ασυνέχεια σειράς.":world.pct[key]?"ESA WorldCover 2021 · μέσο ποσοστό κάλυψης στα εξάγωνα της περιφέρειας, κατά προσέγγιση.":key==="energy"?resources.summary.note:key==="culture"?"UNESCO · 46 θέσεις σε 21 εγγραφές. Μετράμε κάθε επιμέρους θέση.":key==="ports"?"Natural Earth · επιλεγμένα λιμάνια.":key==="airports"?"OurAirports · ένδειξη τακτικών πτήσεων.":"ΕΛΣΤΑΤ · Απογραφή 2021. Η μεταβολή καλύπτει την περίοδο 2011–2021.";
-   const lens={id:"gr-"+key+"-"+year+"-"+industry+"-"+fuel,name:title+" "+year,description:note,unit,source:ys.length?"eurostat":"",format:unit==="€"?"eur":"float",scale:"linear",domain:[min,max===min?max+1:max],ramp:["#183959","#348080","#e2bf6e","#e47542"],values:world.owner.map(i=>rows[i]?.v??null)};
+   const note=fields.includes(key)?housing.fields[key][1]+" ΕΛΣΤΑΤ · πανελλαδικά "+fmt(100*housing.stats.EL[key],"%"):key==="wind"?data.wind.note:ys.length?"Eurostat · NUTS 2 · p προσωρινό στοιχείο, b ασυνέχεια σειράς.":world.pct[key]?"ESA WorldCover 2021 · μέσο ποσοστό κάλυψης στα εξάγωνα της περιφέρειας, κατά προσέγγιση.":key==="energy"?resources.summary.note:key==="culture"?"UNESCO · 46 θέσεις σε 21 εγγραφές. Μετράμε κάθε επιμέρους θέση.":key==="ports"?"Natural Earth · επιλεγμένα λιμάνια.":key==="airports"?"OurAirports · ένδειξη τακτικών πτήσεων.":"ΕΛΣΤΑΤ · Απογραφή 2021. Η μεταβολή καλύπτει την περίοδο 2011–2021.";
+   const lens={id:["gr",key,year,key==="employment"?industries.indexOf(industry):"",key==="energy"?fuel:""].filter(String).join("-"),name:title+" "+year,description:note,unit,source:ys.length?"eurostat":fields.includes(key)?"sam05":key==="wind"?"wind":"",format:unit==="€"?"eur":"float",scale:"linear",domain:[min,max===min?max+1:max],ramp:["#183959","#348080","#e2bf6e","#e47542"],values:world.owner.map(i=>rows[i]?.v??null)};
    ctx.setLens(lens);
-   if(id==="energy"){ctx.setShowResources(true);ctx.setResourceFilter(fuel?{types:new Set([fuel])}:null);}
+   if(id==="energy"){ctx.setShowResources(key==="energy");ctx.setResourceFilter(fuel?{types:new Set([fuel])}:null);}
    const a=rows[selected];
+   let power="";
+   if(id==="energy"){
+     const g=data.generation, totals=g.years[genYear];
+     const table=Object.entries(totals.byType).sort((a,b)=>b[1]-a[1]);
+     power=`<section class="adv-sec"><h3>Παραγωγή ρεύματος στην Ελλάδα</h3>
+       <div class="adv-row">${menu("genYear","Έτος",Object.keys(g.years).map(y=>opt(y,y,genYear)).join(""))}</div>
+       <div class="gr-history"><div><small>Σύνολο</small><b>${fmt(totals.total,"GWh")}</b></div>
+       <div><small>Ανανεώσιμες πηγές</small><b>${fmt(100*totals.renewables/totals.total,"%")}</b></div></div>
+       ${table.map(([k,v])=>`<div class="gr-bar"><span>${esc(g.labels[k])}</span><b>${fmt(v,"GWh")}</b><i style="width:${100*v/totals.total}%"></i></div>`).join("")}
+       <p class="adv-note">${esc(g.note)}</p></section>`;
+   }
    let details="";
    if(a){
      const marks=sites(a,key);
@@ -104,11 +122,12 @@ export function mount(ctx){
    }
    el.innerHTML=`<section class="adv-sec"><div class="adv-row">${keys.length>1?menu("key","Δείκτης",keys.map(k=>opt(k,label(k),key)).join("")):""}
     ${ys.length?menu("year","Έτος",ys.map(y=>opt(y,y,year)).join("")):""}
+    ${key==="wind"?`<p class="adv-note">Σύνολο Ελλάδας · <b>${fmt(data.wind.total,"MW")}</b></p>`:""}
     ${key==="energy"?menu("fuel","Πηγή",opt("","Όλες",fuel)+resources.types.map(t=>opt(t.id,t.name,fuel)).join("")):""}
     ${key==="employment"?menu("industry","Κλάδος",industries.map(x=>opt(x,x,industry)).join("")):""}</div>
     <h3>${esc(title)} ${year}</h3><p class="adv-note">${esc(note)}</p></section>${details}${plot}
     <section class="adv-sec"><div class="adv-row"><button data-sort class="gr-action">${asc?"↑ Αύξουσα":"↓ Φθίνουσα"}</button><button data-csv class="gr-action">Εξαγωγή CSV</button></div>
-    ${sorted.map(a=>`<button class="gr-bar ${a.i===selected?"chosen":""}" data-region="${a.i}"><span>${esc(a.name)}</span><b>${fmt(a.v,unit)} ${esc(a.flag||"")}</b><i style="width:${100*Math.abs(a.v)/(Math.max(Math.abs(min),Math.abs(max))||1)}%"></i></button>`).join("")}</section>`;
+    ${sorted.map(a=>`<button class="gr-bar ${a.i===selected?"chosen":""}" data-region="${a.i}"><span>${esc(a.name)}</span><b>${fmt(a.v,unit)} ${esc(a.flag||"")}</b><i style="width:${100*Math.abs(a.v)/(Math.max(Math.abs(min),Math.abs(max))||1)}%"></i></button>`).join("")}</section>${power}`;
    el.onclick=e=>{
      const t=e.target.closest("button,[data-region]");if(!t)return;
      const d=t.dataset;
@@ -126,7 +145,7 @@ export function mount(ctx){
    };
  }
  function select(i){selected=i;link.hover(null);link.base(high(i));link.frame();render();el.closest(".adv-main").scrollTop=0;}
- el.onchange=e=>{const v=e.target.value;switch(e.target.dataset.field){case "key":key=v;year="";break;case "year":year=v;break;case "fuel":fuel=v;break;case "industry":industry=v;break;case "other":other=v;break;}render();};
+ el.onchange=e=>{const v=e.target.value;switch(e.target.dataset.field){case "key":key=v;year="";break;case "year":year=v;break;case "fuel":fuel=v;break;case "genYear":genYear=v;break;case "industry":industry=v;break;case "other":other=v;break;}render();};
  el.onmouseover=e=>{const t=e.target.closest("[data-region]");link.hover(t?high(+t.dataset.region):null);};
  el.onmouseleave=()=>link.hover(null);
  render();

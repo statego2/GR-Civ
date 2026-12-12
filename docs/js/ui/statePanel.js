@@ -42,7 +42,7 @@ export function openStatePanel(idx, ctx) {
     sections: [
       tiles && { title: "Δείκτες και κατάταξη", html: `<div class="yield-grid" style="grid-template-columns:repeat(auto-fit,minmax(86px,1fr))">${tiles}</div>` },
       hasEcon && { title: "Οικονομία και κοινωνία", html: amenities(st, n) + gdpRow(st) },
-      st.jobs && { title: "Απασχόληση ανά κλάδο", html: industries(st, nation, 8) },
+      Object.keys(st.jobs || {}).length > 0 && { title: "Απασχόληση ανά κλάδο · 2024", html: industries(st, nation) },
       { title: "Μεγαλύτεροι οικισμοί", html: cityRows },
       !hasEcon && { title: "Στοιχεία", html: `<p class="muted">Δεν υπάρχουν διαθέσιμα στοιχεία περιφέρειας.</p>` },
     ],
