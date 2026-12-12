@@ -37,6 +37,7 @@ export function install(app) {
   }
 
   installSeismic(app);
+  app.loadData("traffic").then(t=>{model.traffic=t;});
   const apply = (name, data) => {
     model.setData(name, data);
     app.requestDraw();

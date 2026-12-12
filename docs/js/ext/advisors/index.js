@@ -65,7 +65,7 @@ export function install(app) {
   const tip = createMapTip();
   const canvas = document.getElementById("map");
 
-  const ensureData = () => (dataP ??= Promise.all(["regions","employment","wonders","infrastructure","disasters","counties","wind","generation","housing"].map(k=>app.loadData(k))).then(()=>data=app.data));
+  const ensureData = () => (dataP ??= Promise.all(["regions","employment","wonders","infrastructure","disasters","counties","wind","generation","housing","traffic","agriculture"].map(k=>app.loadData(k))).then(()=>data=app.data));
 
   // --- top-bar button ---------------------------------------------------------------------------------------------
   const btn = app.ui.addTopButton({
