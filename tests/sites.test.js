@@ -59,3 +59,18 @@ test("Greek site art is visible, distinct and sprite-cached from 16 to 96 px", (
   }
   assert.equal(hashes.size, Object.keys(MOTIF_LABELS).length);
 });
+
+test("Thessaloniki components use their individual coordinates inside ELSTAT municipality 0701", () => {
+  const group = wonders.filter((s) => s.metrics.unesco_id === "456");
+  assert.equal(group.length, 15);
+  assert.equal(new Set(group.map((s) => s.metrics.coordinate_source)).size, 15);
+  for (const s of group) {
+    assert.match(s.metrics.coordinate_source, /^Q[0-9]+$/);
+    assert.ok(Number.isInteger(s.metrics.coordinate_revision));
+    assert.equal(s.county, "0701", s.id);
+    assert.equal(s.approximate, false);
+  }
+  const rotunda = group.find((s) => s.id === "456-002");
+  assert.ok(Math.abs(rotunda.x / 87.625 + 19 - 22.952853) < 0.00001);
+  assert.ok(Math.abs(42 - rotunda.y / 111.195 - 40.633301) < 0.00001);
+});

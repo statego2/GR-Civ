@@ -1,3 +1,4 @@
+from thessaloniki import POINTS
 import json
 from pathlib import Path
 
@@ -29,6 +30,10 @@ for r in data["results"]:
             category=r["category"],
             url=f"https://whc.unesco.org/en/list/{k}/",
         )
+        if k == "456":
+            entity, revision, x, y = POINTS[p["ref"]]
+            assert 22.92 < x < 22.99 and 40.62 < y < 40.66
+            props.update(coordinate_source=entity, coordinate_revision=revision)
         features.append(
             dict(
                 type="Feature",
@@ -43,7 +48,7 @@ print(len(features), len({tuple(f["geometry"]["coordinates"]) for f in features}
     json.dumps(
         dict(
             type="FeatureCollection",
-            attribution="UNESCO World Heritage List, CC BY-SA 4.0, adapted by GRCiv",
+            attribution="UNESCO World Heritage List, CC BY-SA 4.0, adapted by GRCiv. Thessaloniki component locations: Wikidata P625, CC0",
             features=features,
         ),
         ensure_ascii=False,

@@ -134,6 +134,11 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   assert.match(location.hash, /site=airport-SKG/);
   app.sites.show(app.data.wonders.wonders.find((s) => s.id === "456-002"));
   assert.equal(document.querySelectorAll(".point-row").length, 14);
+  assert.match(
+    document.querySelector(".point-card [data-area]").textContent,
+    /ΘΕΣΣΑΛΟΝΙΚΗΣ/,
+  );
+  assert.ok(document.querySelector('.point-card a[href$="Q1584841"]'));
   document.querySelector(".point-card [data-area]").click();
   await find(".geo-info [data-do=unit]");
   document.querySelector(".geo-info [data-do=unit]").click();

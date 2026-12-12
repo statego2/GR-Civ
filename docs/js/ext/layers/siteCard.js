@@ -33,7 +33,8 @@ export function siteDetails(s, data) {
     const m = s.metrics;
     return `${siteName(s) !== s.name ? "<p>" + esc(s.name) + "</p>" : ""}
     ${fact(String(m.year), "Έτος εγγραφής · " + (m.category === "Mixed" ? "Μικτή" : "Πολιτιστική") + " κληρονομιά")}
-    ${sourceLink(m.url, "UNESCO · " + m.unesco_id)}`;
+    ${sourceLink(m.url, "UNESCO · " + m.unesco_id)}
+    ${m.coordinate_source ? `<p>${sourceLink("https://www.wikidata.org/wiki/" + m.coordinate_source, "Θέση · Wikidata")}</p>` : ""}`;
   }
   if (isPower(s)) {
     return `${fact(num(s.value) + " MW", s.detail)}
