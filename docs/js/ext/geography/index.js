@@ -212,12 +212,18 @@ export function install(app) {
       }
       ${city ? action("city", "Προβολή πόλης") : ""}
       ${p ? action("municipality", m.name) : ""}
+      <div data-unit-link></div>
       ${action("region", "Περιφέρεια · " + region.name)}
       ${p ? "" : `<div data-geo-stats></div><h3>Οικισμοί (${m.settlements.length})</h3>${unlocated ? "<p>* Χωρίς διαθέσιμη θέση</p>" : ""}<div class="geo-list">${list}</div>`}
       <p class="geo-foot">Κωδικός ΕΛΣΤΑΤ ${esc(id)}<br>
       <a href="https://www.statistics.gr/el/2021-census-res-pop-results" target="_blank" rel="noopener">ΕΛΣΤΑΤ 2021</a> ·
       <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a><br>Τα όρια είναι απλοποιημένα για στατιστική απεικόνιση.</p>
     </article>`;
+    const unitLink=dock.querySelector("[data-unit-link]");
+    if (m.id !== "9901") app.loadData("units").then(data=>{
+      const unit=data?.units?.find(u=>u.municipalities.includes(m.id));
+      if(unit && unitLink?.isConnected && app.units)unitLink.innerHTML=action("unit","Π.Ε. "+unit.name);
+    });
     if (!p) showStatistics(dock.querySelector("[data-geo-stats]"), m);
     function focusMap() {
       if (located(p)) app.flyTo(p.x, p.y, Math.max(app.cam.scale, 14), 550);
@@ -245,6 +251,9 @@ export function install(app) {
           break;
         case "municipality":
           select(m.id);
+          break;
+        case "unit":
+          app.units.select(m.id.slice(0,2));
           break;
         case "region":
           app.setMode(null);

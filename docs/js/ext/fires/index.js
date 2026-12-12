@@ -266,7 +266,7 @@ export function install(app) {
     z: 89,
     visible: () => enabled && !!rows.length,
     sig: () => [y, min, active?.id].join("/"),
-    draw(ctx, v, { s }) {
+    draw(ctx, v, world, { s }) {
       for (const e of rows) {
         const [x0, y0, x1, y1] = e.box;
         if (x0 > v.x1 || x1 < v.x0 || y0 > v.y1 || y1 < v.y0) continue;

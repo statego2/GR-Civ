@@ -82,7 +82,22 @@ test("Annual filters, polygon hits, selection, share state and close", async () 
   dock.querySelector("[data-more]").click();
   assert.equal(dock.querySelectorAll(".f-item").length, 56);
   const ctx = createCanvas(964, 890).getContext("2d");
-  layer.draw(ctx, { x0: 0, y0: 0, x1: 964, y1: 890 }, { s: 1 });
+  layer.draw(ctx, { x0: 0, y0: 0, x1: 964, y1: 890 }, app.w, { s: 1 });
+  // Small perimeters must remain visible as dots at nationwide scale.
+  ctx.clearRect(0, 0, 964, 890);
+  ctx.scale(0.25, 0.25);
+  layer.draw(ctx, { x0: 0, y0: 0, x1: 964, y1: 890 }, app.w, { s: 0.25 });
+  assert.equal(ctx.lineWidth, 4);
+  for (const fire of app.fires.rows) {
+    const { data } = ctx.getImageData(
+      Math.floor(fire.x / 4),
+      Math.floor(fire.y / 4),
+      1,
+      1,
+    );
+    assert.ok(data[3] > 0, fire.id);
+  }
+  ctx.resetTransform();
   const evros = layer.hit(620.72, 107.54, 4);
   assert.equal(evros.id, "218736");
   assert(layer.tooltip(evros).includes("Έβρος"));

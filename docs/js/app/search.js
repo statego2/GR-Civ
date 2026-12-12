@@ -51,6 +51,15 @@ export function initSearch(opts) {
     for(const entry of siteResults(data)) entries.push({...entry,n:norm(entry.label),full:norm(entry.aliases),abbr:norm(entry.code)});
     if(document.activeElement===input && input.value)input.dispatchEvent(new Event("input"));
   });
+  if(opts.units) input.addEventListener("focus",async()=>{
+    const data=await opts.units();
+    for(const u of data?.units||[]){
+      const title=u.id==="99"?u.name:"Π.Ε. "+u.name;
+      const sub=u.id==="99"?"Αυτοδιοίκητη περιοχή":"Περιφερειακή ενότητα";
+      entries.push({kind:"unit",id:u.id,label:title,n:norm(u.name),full:norm([title,sub+" "+u.name,"ΠΕ "+u.name].join(" ")),pop:u.population,sub});
+    }
+    if(document.activeElement===input&&input.value)input.dispatchEvent(new Event("input"));
+  },{once:true});
   let results = [];
   let sel = -1;
 
@@ -95,7 +104,7 @@ export function initSearch(opts) {
     }
     box.innerHTML = results
       .map((e, i) => `<div class="sr-item ${i === sel ? "sel" : ""}" role="option" id="sr-${i}" aria-selected="${i === sel}" data-i="${i}">
-        <span class="sr-ic">${e.kind === "site" ? e.glyph : e.kind === "state" ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
+        <span class="sr-ic">${e.kind === "site" ? e.glyph : ["unit","state"].includes(e.kind) ? icon("terrain", "🗺️", { size: 16 }) : icon("pop", "🏙️", { size: 16 })}</span>
         <span class="sr-main"><b>${esc(e.label)}</b><span class="sr-sub">${esc(e.sub)}</span></span>
         <span class="sr-pop">${e.pop ? popShort(e.pop) : ""}</span></div>`)
       .join("");
@@ -112,7 +121,7 @@ export function initSearch(opts) {
     close();
     input.value = "";
     input.blur();
-    if(e.kind==="site")return opts.onPick(e);
+    if(e.kind==="site"||e.kind==="unit")return opts.onPick(e);
     opts.onPick(e.kind === "city" ? { kind: "city", city: e.city } : { kind: "state", index: e.index });
   }
 

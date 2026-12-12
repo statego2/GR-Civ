@@ -62,3 +62,24 @@ test("Search by airport code, original name, Greek component or port", async (t)
     assert.equal(result.site.id, code);
   }
 });
+
+test("Every point has a unique deep link and data-backed card", async () => {
+  const { siteKey, siteDetails } = await import(
+    "../docs/js/ext/layers/siteCard.js"
+  );
+  const data = { ...sites, sources: read("sources"), traffic: read("traffic") };
+  const keys = new Set();
+  for (const { site } of siteResults(sites)) {
+    const key = siteKey(site);
+    assert.ok(!keys.has(key), key);
+    keys.add(key);
+    const html = siteDetails(site, data);
+    assert.doesNotMatch(html, /undefined|NaN|Infinity/, key);
+    assert.match(html, /href="https:\/\//, key);
+    if (key === "port-1730089427")
+      assert.match(html, /Δεν υπάρχει αντιστοιχισμένη τιμή/);
+    if (key === "port-1730088721") assert.match(html, /&lt;1.000/);
+    if (key.startsWith("power-")) assert.match(html, /MW/);
+  }
+  assert.equal(keys.size, 192);
+});

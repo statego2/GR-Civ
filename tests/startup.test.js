@@ -62,7 +62,7 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   }
   await find("[data-field=genYear]");
   const app = w.__app;
-  assert.equal(app.extensions.length, 5);
+  assert.equal(app.extensions.length, 6);
   app.hash.flush();
   assert.match(location.hash, /advisor=energy/);
   app.advisors.open("economy");
@@ -121,6 +121,26 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   assert.ok(document.querySelector("#pedia").hidden);
   assert.equal((await find("[data-field=year]")).value, "2023");
   assert.equal((await find("[data-field=otherYear]")).value, "2023");
+  app.setMode(null);
+  await app.sites.ready;
+  const skg = app.data.infrastructure.airports.find((a) => a.id === "SKG");
+  app.emit("mapclick", { layer: "hubs", item: { data: skg } });
+  assert.equal(app.mode, "site");
+  assert.match(
+    (await find(".point-card")).textContent,
+    /Θεσσαλονίκη · Μακεδονία/,
+  );
+  app.hash.flush();
+  assert.match(location.hash, /site=airport-SKG/);
+  app.sites.show(app.data.wonders.wonders.find((s) => s.id === "456-002"));
+  assert.equal(document.querySelectorAll(".point-row").length, 14);
+  document.querySelector(".point-card [data-area]").click();
+  await find(".geo-info [data-do=unit]");
+  document.querySelector(".geo-info [data-do=unit]").click();
+  await find(".gr-units h3");
+  assert.equal(app.units.selected.id, "07");
+  app.hash.flush();
+  assert.match(location.hash, /unit=07/);
   app.setMode(null);
   app.hash.flush();
 });

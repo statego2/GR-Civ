@@ -678,15 +678,24 @@ async function main() {
 
   const dataLoads = new Map();
   const search = initSearch({
+    units: () => loadData("units"),
     sites: Promise.all([loadData("infrastructure"),loadData("wonders")]).then(([infrastructure,wonders])=>({infrastructure,wonders,resources})),
     places: loadData("places"), boundaries: loadData("boundaries"),
     cities,
     states: w.raw.states.map((s, i) => ({ name: states?.[i]?.name || s.name, abbr: s.abbr, population: states?.[i]?.population })),
     onPick(r) {
+      if (r.kind === "unit") {
+        if (app.units) app.units.select(r.id);
+        else if (!extensionsReady) {
+          const off = app.on("extensions",()=>{off();app.units?.select(r.id);});
+        }
+        return;
+      }
       if (r.kind === "site") {
         if (app.mode) app.setMode(null);
         clearSelection();
         const focus = () => {
+          if(app.sites) return app.sites.show(r.site);
           focusSite(app,r.site,r.layer);
           toast(r.label+" · "+r.sub);
         };

@@ -1,3 +1,4 @@
+import {installSiteCards} from "./siteCard.js";
 import {installSeismic} from "./seismic.js";
 // Map-art extension: tile improvements (Interstates and major highways, railroads, ports, airports),
 // military forts and restricted ground, wonders and protected land, and freight trade routes, each as a static layer
@@ -49,4 +50,5 @@ export function install(app) {
 
   // For debugging and the gallery: the model and switches.
   app.mapArt = { model, on, layers };
+  installSiteCards(app);
 }

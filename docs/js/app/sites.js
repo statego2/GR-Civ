@@ -164,6 +164,7 @@ export function focusSite(app, site, layer) {
     },
   });
   function dispose() {
+    if (pending.get(app) !== dispose) return;
     clearTimeout(timer);
     remove();
     pending.delete(app);

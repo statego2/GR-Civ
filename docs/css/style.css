@@ -586,3 +586,15 @@ button.brand:hover .brand-emblem { box-shadow:0 0 8px #f4cb73; }
   .lens-quick .lens-btn {flex:1 0 auto;justify-content:center}
   .lens-quick .lens-btn span {display:none}
 }
+
+.point-card { padding:0 16px 30px;line-height:1.55;font-size:13px;overflow-wrap:anywhere; }
+.point-card header {display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;background:linear-gradient(#1f3042,#132231);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.point-card header button { font-size:18px;min-width:34px }
+.point-card h2,.point-fact {font:normal 24px/1.26 var(--serif);color:var(--gold-bright);margin:16px 0 4px}
+.point-card p {margin:3px 0 12px;color:var(--ink-dim)}
+.point-card a,.point-card h3 {color:var(--gold-bright)}
+.point-actions {display:grid;gap:7px;margin:18px 0 12px}
+.point-actions button { min-height:36px;white-space:normal;justify-content:flex-start;text-align:left }
+.point-row {display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);width:100%;padding:10px 0;font:inherit;text-align:left}
+.point-row small {flex:none;color:var(--gold-bright)}
+.point-row:hover,.point-row:focus-visible {background:#ffffff0b}
