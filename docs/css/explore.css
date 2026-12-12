@@ -1,0 +1,92 @@
+.gr-local {
+  font-size: 12px;
+}
+.gr-local .adv-select,
+.gr-local-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.gr-local .adv-select select {
+  min-width: 0;
+  max-width: 70%;
+}
+.gr-local input {
+  color: var(--ink);
+  background: #101f31;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+}
+.gr-local table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 8px 0;
+}
+.gr-local th:first-child {
+  width: 62%;
+}
+.gr-local td,
+.gr-local th {
+  padding: 6px 3px;
+  border-block-end: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gr-local td:last-child,
+.gr-local th:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gr-local td i {
+  display: block;
+  height: 3px;
+  margin: 5px 0 0 auto;
+  border-radius: 4px;
+}
+.gr-local button {
+  cursor: pointer;
+  color: var(--gold-bright);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: inherit;
+  font: inherit;
+}
+.gr-local button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gr-local-line button {
+  padding: 7px 9px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #ffffff08;
+}
+.gr-local tbody tr[data-go] {
+  cursor: pointer;
+}
+.gr-local tbody tr:hover,
+.gr-local tbody tr:focus-within,
+.gr-local-line button:enabled:hover {
+  background: #fff1b410;
+}
+.gr-local small {
+  display: block;
+  color: var(--ink-dim);
+  margin-top: 3px;
+  font-size: 10px;
+}
+.gr-local th button {
+  width: 100%;
+  font-weight: 600;
+}
+.gr-local button:focus-visible,
+.gr-local input:focus-visible {
+  outline: 1px solid var(--gold-bright);
+}

@@ -46,7 +46,7 @@ function injectCss() {
   const l = document.createElement("link");
   l.id = "advisors-css";
   l.rel = "stylesheet";
-  l.href = new URL("../../../css/advisors.css", import.meta.url).href;
+  l.href = new URL("../../../css/advisors.css", import.meta.url).href + new URL(import.meta.url).search;
   document.head.appendChild(l);
 }
 
@@ -55,6 +55,7 @@ export function install(app) {
   let data = null, dataP = null;
   let dock = null;
   let active = null; // {adv, api, cleanup: [fn], bubbles: [b], token}
+  let pendingOptions = "";
   let current = null; // advisor id or "council"
   let pendingTeardown = false;
   let token = 0;
@@ -140,6 +141,7 @@ export function install(app) {
     const my = ++token;
     const root = shell();
     const adv = id ? byId.get(id) : null;
+    pendingOptions = params?.options || "";
     current = adv ? adv.id : "council";
     if (adv) lastId = adv.id;
     root.style.setProperty("--adv", adv?.color || "#c9a45c");
@@ -328,11 +330,18 @@ export function install(app) {
   });
 
   app.hash.register("advisor", {
-    get: () => (app.mode === "advisor" ? current || "council" : null),
+    get: () => {
+      if (app.mode !== "advisor") return null;
+      const options = active?.api?.options?.() ?? pendingOptions;
+      return (current || "council") + (options ? "~" + options : "");
+    },
     set(v) {
       if (v) {
-        const id = byId.has(v) ? v : null;
-        if (app.mode !== "advisor" || (id || "council") !== current) app.setMode("advisor", { id });
+        const [name, options = ""] = v.split("~", 2);
+        const id = byId.has(name) ? name : null;
+        if (app.mode !== "advisor" || (id || "council") !== current ||
+            options !== (active?.api?.options?.() ?? pendingOptions))
+          app.setMode("advisor", { id, options });
       } else if (app.mode === "advisor") app.setMode(null);
     },
   });

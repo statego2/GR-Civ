@@ -126,6 +126,45 @@ for name, title, publisher, vintage, terms in [
 ]:
     source = json.loads((Path(__file__).parent / "power" / (name + ".json")).read_text())
     rows.append((name, title, publisher, vintage, source["source"], source["note"], terms))
+rows.extend([
+    (
+        "traffic",
+        "Επιβατική κίνηση αεροδρομίων",
+        "Eurostat",
+        "2025",
+        "https://ec.europa.eu/eurostat/databrowser/view/avia_paoa/default/table",
+        "Αφίξεις και αναχωρήσεις σε 39 αεροδρόμια, χωρίς απευθείας διέλευση. Ο ίδιος ταξιδιώτης μπορεί να καταμετρηθεί σε περισσότερους κόμβους.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "port_traffic",
+        "Επιβατική κίνηση λιμένων",
+        "Eurostat",
+        "2025",
+        "https://ec.europa.eu/eurostat/databrowser/view/mar_pa_aa/default/table",
+        "Επιβιβάσεις και αποβιβάσεις εκτός κρουαζιέρας σε 16 λιμάνια. Οι δημοσιευμένες χιλιάδες μετατράπηκαν σε κινήσεις. Η τιμή μηδέν μπορεί να οφείλεται σε στρογγυλοποίηση. Η Σούδα καταγράφεται χωριστά από τα Χανιά.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "agriculture",
+        "Καλλιέργειες και γεωργική γη",
+        "Eurostat",
+        "2023",
+        "https://ec.europa.eu/eurostat/databrowser/view/ef_lus_allcrops/default/table",
+        "Έκταση σε εκτάρια ανά περιφέρεια για εκμεταλλεύσεις πάνω από το κατώφλι της έρευνας. Ορισμένες κατηγορίες επικαλύπτονται. Οι κενές τιμές παραμένουν άγνωστες.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "effis",
+        "Καμένες εκτάσεις",
+        "JRC · Copernicus EFFIS",
+        "2016–2025",
+        "https://forest-fire.emergency.copernicus.eu/applications/data-and-services",
+        "EFFIS/WILDFIRE Database · © European Union, 1995–2026. Επιλογή περιμέτρων από 30 εκτάρια στην Ελλάδα και απλοποίηση για τον χάρτη. Η καταγραφή δεν καλύπτει όλα τα συμβάντα. Η ημερομηνία χαρτογράφησης μπορεί να διαφέρει από την ημέρα έναρξης.",
+        "CC BY 4.0",
+    ),
+])
+assert len({r[0] for r in rows}) == len(rows)
 (Path(__file__).parent / "generated/sources.json").write_text(
     json.dumps(
         [

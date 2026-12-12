@@ -19,7 +19,7 @@ import { icon } from "../../ui/icon.js";
 import { esc } from "../../format.js";
 
 const MODE = "city";
-const CSS_HREF = new URL("../../../css/cityview.css", import.meta.url).href;
+const CSS_HREF = new URL("../../../css/cityview.css", import.meta.url).href + new URL(import.meta.url).search;
 
 // The stylesheet, injected once; resolves when it has loaded (or after a short timeout), so a City View opened
 // from a link on page load never shows unstyled.

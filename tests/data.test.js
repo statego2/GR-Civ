@@ -136,7 +136,13 @@ test("Open all dashboards and switch every first-level metric", () => {
       select.dispatchEvent(new window.Event("change", { bubbles: true }));
       check();
     }
+    const saved = view.options();
     view?.destroy?.();
+    cleanup.splice(0).forEach((fn) => fn());
+    const restored = mount({ ...root, params: { options: saved } });
+    assert.equal(restored.options(), saved, advisor.id);
+    check();
+    restored.destroy?.();
     cleanup.forEach((fn) => fn());
   }
 });

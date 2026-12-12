@@ -57,7 +57,11 @@ function earthquakes(ctx) {
   const { app, data, el } = ctx;
   toggle(ctx, "seismic");
   const events = data.disasters.events;
+  let filters = "";
+  const [size, year] = (ctx.params?.options || "").split(",");
   const render = (minimum = 5, period = "all") => {
+    filters = [minimum, period].join(",");
+    app.hash?.update();
     const a = events.filter(
       (e) =>
         e.mag >= minimum && (period === "all" || e.date.startsWith(period)),
@@ -79,13 +83,69 @@ function earthquakes(ctx) {
       if (r) app.flyTo(r.x, r.y, 6);
     };
   };
-  render();
+  render(
+    [5, 5.5, 6, 6.5].includes(+size) ? +size : 5,
+    /^20(?:[01]\d|2[0-5])$/.test(year) ? year : "all",
+  );
   ctx.cleanup(() => {
     delete app.seismicFilter;
     app.invalidate();
   });
+  return { options: () => filters };
 }
 export function mount(ctx) {
+  ctx.el.onchange =
+    ctx.el.onclick =
+    ctx.el.onmouseover =
+    ctx.el.onmouseleave =
+      null;
+  if (ctx.advisor.id !== "explorer") return regional(ctx);
+  const levels = {
+    regions: "Περιφέρειες",
+    municipalities: "Δήμοι",
+    settlements: "Οικισμοί",
+  };
+  let level = Object.hasOwn(levels, ctx.params?.options)
+    ? ctx.params.options
+    : "regions";
+  ctx.el.innerHTML =
+    '<section class="adv-sec">' +
+    menu(
+      "level",
+      "Γεωγραφικό επίπεδο",
+      Object.entries(levels)
+        .map(([k, v]) => opt(k, v, level))
+        .join(""),
+    ) +
+    '</section><div class="explorer-body"></div>';
+  const host = ctx.el.lastElementChild;
+  ctx.el.querySelector("select").onchange = (e) =>
+    ctx.switchTo("explorer", {
+      options: e.target.value === "regions" ? "" : e.target.value,
+    });
+  if (level === "regions") return regional({ ...ctx, el: host });
+  host.textContent = "Φόρτωση…";
+  let disposed = false,
+    api;
+  import("./explore.js")
+    .then(async ({ mountLocal }) => {
+      if (disposed) return;
+      api = await mountLocal(ctx, host, level);
+      if (disposed) api?.destroy?.();
+    })
+    .catch((err) => {
+      console.error(err);
+      host.textContent = "Δεν ήταν δυνατή η φόρτωση. Δοκίμασε ξανά.";
+    });
+  return {
+    options: () => level,
+    destroy() {
+      disposed = true;
+      api?.destroy?.();
+    },
+  };
+}
+function regional(ctx) {
   const { data, app, link, el, advisor } = ctx,
     id = advisor.id;
   if (id === "seismic") return earthquakes(ctx);
@@ -124,6 +184,20 @@ export function mount(ctx) {
     industry = industries[0],
     asc = false,
     other = "population";
+  const [metric, period, axis, source, sector, generation, order, region] = (
+    ctx.params?.options || ""
+  ).split(",");
+  if (keys.includes(metric)) key = metric;
+  if (keys.includes(axis)) other = axis;
+  if (resources?.types?.some((t) => t.id === source)) fuel = source;
+  if (industries.includes(sector)) industry = sector;
+  if (Object.keys(data.generation?.years || {}).includes(generation))
+    genYear = generation;
+  if (period) year = period;
+  asc = order === "asc";
+  selected = areas.find((a) => a.abbr === region)?.i ?? null;
+  if (selected !== null)
+    link.base({ states: new Set([selected]), label: areas[selected].name });
   const yearsFor = (k) =>
     Object.keys(areas[0].years).filter((y) =>
       areas.every((a) => a.years[y][k]?.value != null),
@@ -243,6 +317,7 @@ export function mount(ctx) {
       values: world.owner.map((i) => rows[i]?.v ?? null),
     };
     ctx.setLens(lens);
+    app.hash?.update();
     if (id === "energy") {
       ctx.setShowResources(key === "energy");
       ctx.setResourceFilter(fuel ? { types: new Set([fuel]) } : null);
@@ -407,6 +482,19 @@ export function mount(ctx) {
   el.onmouseleave = () => link.hover(null);
   render();
   return {
+    options: () =>
+      [
+        key,
+        year,
+        id === "explorer" ? other : "",
+        key === "energy" ? fuel : "",
+        key === "employment" ? industry : "",
+        id === "energy" ? genYear : "",
+        asc ? "asc" : "",
+        areas[selected]?.abbr,
+      ]
+        .join(",")
+        .replace(/,+$/, ""),
     onMapHover({ cell }) {
       for (const t of el.querySelectorAll("[data-region]"))
         t.classList.toggle("hot", +t.dataset.region === world.owner[cell]);
