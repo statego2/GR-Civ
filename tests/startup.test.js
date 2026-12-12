@@ -9,6 +9,11 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
     pretendToBeVisual: true,
   });
   t.after(() => w.close());
+  const entry = w.document
+    .querySelector('script[type="module"]')
+    .getAttribute("src");
+  const version = new URL(entry, w.location.href).search;
+  const requests = [];
   for (const key of [
     "window",
     "document",
@@ -44,14 +49,16 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
     matchMedia: () => ({ matches: false, addEventListener() {} }),
     requestAnimationFrame: () => 1,
     cancelAnimationFrame() {},
-    fetch: async (url) =>
-      new Response(readFileSync("docs/" + url.split("?")[0])),
+    fetch: async (url) => {
+      requests.push(url);
+      return new Response(readFileSync("docs/" + url.split("?")[0]));
+    },
   });
   w.matchMedia = matchMedia;
   w.HTMLCanvasElement.prototype.getContext = function () {
     return (this.ctx ??= createCanvas(390, 844).getContext("2d"));
   };
-  await import("../docs/js/main.js");
+  await import("../docs/" + entry);
   async function find(selector) {
     for (let i = 0; i < 60; i++) {
       const node = document.querySelector(selector);
@@ -147,5 +154,7 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   app.hash.flush();
   assert.match(location.hash, /unit=07/);
   app.setMode(null);
+  assert.ok(requests.includes("data/wonders.json" + version));
+  for (const url of requests) assert.ok(version && url.endsWith(version), url);
   app.hash.flush();
 });
