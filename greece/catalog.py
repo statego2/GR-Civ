@@ -155,6 +155,15 @@ rows.extend([
         "Ευρωπαϊκή Ένωση · Eurostat",
     ),
     (
+        "flights",
+        "Επιβάτες ανά ζεύγος αεροδρομίων",
+        "Eurostat",
+        "2021–2024",
+        "https://ec.europa.eu/eurostat/databrowser/view/avia_par_el/default/table",
+        "Δημοσιευμένες αφίξεις και αναχωρήσεις από την πλευρά 24 ελληνικών αεροδρομίων. Οι αναφορές αντίστροφης κατεύθυνσης δεν αθροίζονται.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
         "effis",
         "Καμένες εκτάσεις",
         "JRC · Copernicus EFFIS",

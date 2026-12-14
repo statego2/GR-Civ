@@ -1,75 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { JSDOM } from "jsdom";
-import { createCanvas, DOMMatrix, Path2D, ImageData } from "@napi-rs/canvas";
+import { launch } from "./browserHarness.js";
 test("Open a shared energy report and navigate to local tables", async (t) => {
-  const { window: w } = new JSDOM(readFileSync("docs/index.html", "utf8"), {
-    url: "https://statego2.github.io/GR-Civ/#advisor=energy",
-    pretendToBeVisual: true,
-  });
-  t.after(() => w.close());
-  const entry = w.document
-    .querySelector('script[type="module"]')
-    .getAttribute("src");
-  const version = new URL(entry, w.location.href).search;
-  const requests = [];
-  for (const key of [
-    "window",
-    "document",
-    "location",
-    "history",
-    "localStorage",
-    "HTMLElement",
-    "Element",
-    "HTMLCanvasElement",
-    "getComputedStyle",
-    "devicePixelRatio",
-    "innerWidth",
-    "innerHeight",
-    "Event",
-    "CustomEvent",
-    "Image",
-    "sessionStorage",
-    "Node",
-    "SVGElement",
-    "MutationObserver",
-  ])
-    globalThis[key] = w[key];
-  Object.assign(globalThis, {
-    addEventListener: w.addEventListener.bind(w),
-    removeEventListener: w.removeEventListener.bind(w),
-    DOMMatrix,
-    Path2D,
-    ImageData,
-    ResizeObserver: class {
-      observe() {}
-      disconnect() {}
-    },
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame() {},
-    fetch: async (url) => {
-      requests.push(url);
-      return new Response(readFileSync("docs/" + url.split("?")[0]));
-    },
-  });
-  w.matchMedia = matchMedia;
-  w.HTMLCanvasElement.prototype.getContext = function () {
-    return (this.ctx ??= createCanvas(390, 844).getContext("2d"));
-  };
-  await import("../docs/" + entry);
-  async function find(selector) {
-    for (let i = 0; i < 60; i++) {
-      const node = document.querySelector(selector);
-      if (node) return node;
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    assert.fail(selector + " " + document.body.textContent.trim().slice(-135));
-  }
+  const { w, find, requests, version } = await launch(t, "advisor=energy");
   await find("[data-field=genYear]");
   const app = w.__app;
-  assert.equal(app.extensions.length, 6);
+  assert.equal(app.extensions.length, 7);
   app.hash.flush();
   assert.match(location.hash, /advisor=energy/);
   app.advisors.open("economy");
@@ -105,7 +41,10 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   const count = Object.values(app.data.agriculture.regions).filter(
     (r) => r.rice != null,
   ).length;
-  assert.equal(document.querySelectorAll(".gr-plot g").length, count);
+  assert.equal(
+    document.querySelectorAll(".gr-plot:not(.gr-trend .gr-plot) g").length,
+    count,
+  );
   for (const key of ["municipalities", "settlements"]) {
     const select = await find("[data-field=level]");
     select.value = key;
@@ -128,6 +67,11 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   assert.ok(document.querySelector("#pedia").hidden);
   assert.equal((await find("[data-field=year]")).value, "2023");
   assert.equal((await find("[data-field=otherYear]")).value, "2023");
+  (await find(".gr-trend [data-period]")).click();
+  assert.equal(
+    document.querySelector("[data-field=year]").value,
+    document.querySelector(".gr-trend [data-period]").dataset.period,
+  );
   app.setMode(null);
   await app.sites.ready;
   const skg = app.data.infrastructure.airports.find((a) => a.id === "SKG");
@@ -139,6 +83,21 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   );
   app.hash.flush();
   assert.match(location.hash, /site=airport-SKG/);
+  document.querySelector(".point-card [data-flights]").click();
+  assert.equal(app.mode, "flights");
+  assert.equal((await find("[data-origin]")).value, "SKG");
+  (await find('[data-route="ATH"]')).click();
+  app.hash.flush();
+  assert.match(decodeURIComponent(location.hash), /flight=SKG,2024,ATH/);
+  assert.equal(document.querySelectorAll(".air-detail tbody tr").length, 4);
+  const airport = document.querySelector("[data-origin]");
+  airport.value = "ATH";
+  airport.dispatchEvent(new Event("change", { bubbles: true }));
+  document.querySelector('[data-tab="1"]').click();
+  document.querySelector("[data-route]").click();
+  assert.ok(document.querySelector(".air-detail"));
+  document.querySelector(".gr-air [data-close]").click();
+  assert.equal(app.mode, null);
   app.sites.show(app.data.wonders.wonders.find((s) => s.id === "456-002"));
   assert.equal(document.querySelectorAll(".point-row").length, 14);
   assert.match(

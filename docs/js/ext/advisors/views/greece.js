@@ -1,3 +1,4 @@
+import { trend } from "./trend.js";
 import { focusSite, siteName } from "../../../app/sites.js";
 import { scatter, exportRows } from "./comparison.js";
 import { esc } from "../../../format.js";
@@ -385,7 +386,6 @@ function regional(ctx) {
     if (a) {
       const marks = sites(a, key);
       details = `<section class="adv-sec"><h3>${esc(a.name)} · ${fmt(a.v, unit)}</h3>
-       ${ys.length ? `<div class="gr-history">${ys.map((y) => `<div><small>${y}</small><b>${fmt(value(a, key, y))}</b></div>`).join("")}</div>` : ""}
        ${marks.map((m, i) => `<button class="gr-site" data-mark="${i}">${esc(siteName(m))} ${m.value ? fmt(m.value, "MW") : ""}${m.metrics ? " · " + m.metrics.year : ""}</button>`).join("")}
        <div class="adv-row"><button class="gr-action" data-clear>Όλη η Ελλάδα</button><button class="gr-action" data-open>Καρτέλα περιφέρειας</button></div></section>`;
     }
@@ -405,6 +405,7 @@ function regional(ctx) {
       const peak = terminals[0]?.count || 1;
       power = `<section class="adv-sec"><h3>${mode === "ports" ? "Λιμάνια" : "Αεροδρόμια"} · ${traffic.year}</h3>
      <p class="adv-note">${esc(traffic.note)} Επιλεγμένοι κόμβοι.</p>
+     ${mode === "airports" ? '<button class="gr-action" data-flights>Αεροπορικές συνδέσεις 2021–2024</button>' : ""}
      ${terminals.map((m) => `<button class="gr-bar" data-terminal="${esc(m.id)}"><span>${mode === "airports" ? esc(m.id) + " · " : ""}${esc(siteName(m))}</span><b>${m.count === 0 ? "&lt;1.000" : fmt(m.count)}</b><i style="width:${(100 * (m.count || 0)) / peak}%"></i></button>`).join("")}</section>`;
     }
     el.innerHTML = `<section class="adv-sec"><div class="adv-row">${keys.length > 1 ? menu("key", id === "explorer" ? "Άξονας Χ" : "Δείκτης", keys.map((k) => opt(k, label(k), key)).join("")) : ""}
@@ -412,13 +413,26 @@ function regional(ctx) {
     ${key === "wind" ? `<p class="adv-note">Σύνολο Ελλάδας · <b>${fmt(data.wind.total, "MW")}</b></p>` : ""}
     ${key === "energy" ? menu("fuel", "Πηγή", opt("", "Όλες", fuel) + resources.types.map((t) => opt(t.id, t.name, fuel)).join("")) : ""}
     ${key === "employment" ? menu("industry", "Κλάδος", industries.map((x) => opt(x, x, industry)).join("")) : ""}</div>
-    <h3>${esc(title)} ${year}</h3><p class="adv-note">${esc(note)}</p></section>${details}${plot}
+    <h3>${esc(title)} ${year}</h3><p class="adv-note">${esc(note)}</p></section>${details}${plot}${ys.length > 1 ? trend({ rows, years: ys, key, year, selected, unit, fmt }) : ""}
     <section class="adv-sec"><div class="adv-row"><button data-sort class="gr-action">${asc ? "↑ Αύξουσα" : "↓ Φθίνουσα"}</button><button data-csv class="gr-action">Εξαγωγή CSV</button></div>
     ${sorted.map((a) => `<button class="gr-bar ${a.i === selected ? "chosen" : ""}" data-region="${a.i}"><span>${esc(a.name)}</span><b>${fmt(a.v, unit)} ${esc(a.flag || "")}</b><i style="width:${(100 * Math.abs(a.v)) / (Math.max(Math.abs(min), Math.abs(max)) || 1)}%"></i></button>`).join("")}</section>${power}`;
     el.onclick = (e) => {
       const t = e.target.closest("button,[data-region]");
       if (!t) return;
       const d = t.dataset;
+      if ("period" in d && ys.includes(d.period)) {
+        year = d.period;
+        render();
+        return;
+      }
+      if ("flights" in d) {
+        app.flights.open(
+          data.infrastructure.airports.find(
+            (m) => (!a || m.state === a.abbr) && data.flights?.reporters[m.id],
+          )?.id,
+        );
+        return;
+      }
       if ("region" in d) return select(+d.region);
       if ("terminal" in d) {
         const m = data.infrastructure[

@@ -71,7 +71,9 @@ export function installSiteCards(app) {
       entries.set(siteKey(s), s);
   }
   const ready = Promise.all(
-    ["infrastructure", "wonders", "traffic"].map((n) => app.loadData(n)),
+    ["infrastructure", "wonders", "traffic", "flights"].map((n) =>
+      app.loadData(n),
+    ),
   ).then(index);
   function show(s) {
     pending = null;
@@ -95,6 +97,7 @@ export function installSiteCards(app) {
      <p>${esc(region?.name || "")}</p>
      ${siteDetails(s, data)}
      <div class="point-actions">
+     ${s.hub && data.flights?.reporters?.[s.id] ? '<button class="btn" data-flights>Συνδέσεις 2021–2024</button>' : ""}
      <button class="btn" data-focus>Εστίαση στο σημείο</button>
      ${municipality ? `<button class="btn" data-area>${esc(municipality.name)}</button>` : ""}
      </div>
@@ -111,6 +114,7 @@ export function installSiteCards(app) {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.hasAttribute("data-close")) app.setMode(null);
+      if (b.hasAttribute("data-flights")) app.flights.open(s.id);
       if (b.hasAttribute("data-focus")) remove = focusSite(app, s, layer(s));
       if (b.hasAttribute("data-area"))
         app.geography?.selectMunicipality(s.county);
