@@ -105,7 +105,7 @@ export function paint(ctx, d, img, v, cities) {
     )
       continue;
     const left = x * s - 4,
-      right = x * s + ctx.measureText(c.name).width * s + 10,
+      right = x * s + ctx.measureText(c.name).width * s + 19,
       top = y * s - 10;
     if (
       boxes.some(
@@ -118,7 +118,7 @@ export function paint(ctx, d, img, v, cities) {
     ctx.arc(x, y, 2.4 / s, 0, 2 * Math.PI);
     ctx.stroke();
     ctx.fill();
-    ctx.strokeText(c.name, x + 6 / s, y + 4 / s);
-    ctx.fillText(c.name, x + 6 / s, y + 4 / s);
+    ctx.strokeText(c.name, x + 15 / s, y + 4 / s);
+    ctx.fillText(c.name, x + 15 / s, y + 4 / s);
   }
 }

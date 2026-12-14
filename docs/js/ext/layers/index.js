@@ -1,3 +1,4 @@
+import {installCorridors} from "./corridors.js";
 import {installSiteCards} from "./siteCard.js";
 import {installSeismic} from "./seismic.js";
 // Map-art extension: tile improvements (Interstates and major highways, railroads, ports, airports),
@@ -13,7 +14,7 @@ import { makeLayers } from "./layers.js";
 import { tips } from "./tips.js";
 
 const TOGGLES = [
-  {id:"roads",label:"Δρόμοι",icon:"t-road",def:true,title:"Κύριοι δρόμοι · Natural Earth"},
+  {id:"roads",label:"Δρόμοι",icon:"t-road",def:true,title:"Κύριοι δρόμοι · OpenStreetMap σε μεγέθυνση"},
   {id:"rail",label:"Σιδηρόδρομοι",icon:"t-rail",def:true,title:"Χαρτογραφημένες γραμμές, ανεξάρτητα από λειτουργία"},
   {id:"hubs",label:"Λιμάνια και αεροδρόμια",icon:"d-harbor",def:true,title:"Επιλογή λιμανιών και αεροδρομίων"},
   {id:"wonders",label:"Παγκόσμια κληρονομιά",icon:"w-landmark",def:true,title:"Τόποι UNESCO"},
@@ -26,12 +27,14 @@ export function install(app) {
   const layers = makeLayers(model, on, { tips, app });
   for (const l of layers) app.registerStaticLayer(l);
 
+  const refreshNetwork = installCorridors(app, model, on);
   for (const t of TOGGLES) {
     app.ui.addMapToggle({
       id: t.id, label: t.label, icon: t.icon, title: t.title, default: t.def,
       get: () => on[t.id],
       set: (v) => {
         on[t.id] = !!v;
+        refreshNetwork();
         app.requestDraw();
       },
     });

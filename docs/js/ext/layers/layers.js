@@ -1,3 +1,4 @@
+import {drawCorridors,hitCorridor,corridorTip} from "./corridors.js";
 // Static map layers for the map art, as factories over a model (model.js) and a switch state, so the app
 // (index.js) and the art gallery (web/dev/gallery.js) draw exactly the same thing.
 //
@@ -47,8 +48,11 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     sig: ver,
     draw(ctx, vp, w, o) {
       ctx.globalAlpha = lensAlpha(o);
-      drawRoads(ctx, m.net, vp, o);
+      if (m.corridors) drawCorridors(ctx,m.corridors,vp,o,false);
+      else drawRoads(ctx, m.net, vp, o);
     },
+    hit(x,y,rpx){ return m.corridors ? hitCorridor(m.corridors,x,y,rpx,false) : null; },
+    tooltip:corridorTip,
   };
   const rail = {
     id: "rail", z: 56, minRpx: ROAD_MIN_RPX,
@@ -56,8 +60,11 @@ export function makeLayers(model, on, { tips = {}, app = null } = {}) {
     sig: ver,
     draw(ctx, vp, w, o) {
       ctx.globalAlpha = lensAlpha(o);
-      drawRail(ctx, m.net, vp, o);
+      if (m.corridors) drawCorridors(ctx,m.corridors,vp,o,true);
+      else drawRail(ctx, m.net, vp, o);
     },
+    hit(x,y,rpx){ return m.corridors ? hitCorridor(m.corridors,x,y,rpx,true) : null; },
+    tooltip:corridorTip,
   };
   const protectedLand = {
     id: "protected", z: 57, minRpx: 3,

@@ -128,6 +128,42 @@ for name, title, publisher, vintage, terms in [
     rows.append((name, title, publisher, vintage, source["source"], source["note"], terms))
 rows.extend([
     (
+        "arrivals",
+        "Αφίξεις σε τουριστικά καταλύματα",
+        "Eurostat",
+        "2019–2025",
+        "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_arn2/default/table",
+        "Εγγραφές άφιξης ανά χώρα κατοικίας και περιφέρεια. Το ίδιο άτομο μπορεί να καταγραφεί πολλές φορές.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "tourism",
+        "Ετήσιες διανυκτερεύσεις",
+        "Eurostat",
+        "2019–2025",
+        "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2/default/table",
+        "Διανυκτερεύσεις σε τουριστικά καταλύματα ανά περιφέρεια και χώρα κατοικίας. Η μέση διαμονή προκύπτει από τον λόγο διανυκτερεύσεων προς αφίξεις.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "seasonality",
+        "Μηνιαίες διανυκτερεύσεις",
+        "Eurostat",
+        "2020–2025",
+        "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nin2m/default/table",
+        "Στοιχεία για τους 12 μήνες στις 13 περιφέρειες και στην Ελλάδα, για όλες τις χώρες κατοικίας.",
+        "Ευρωπαϊκή Ένωση · Eurostat",
+    ),
+    (
+        "osm_network",
+        "Δρόμοι και σιδηροδρομικές γραμμές",
+        "© OpenStreetMap contributors",
+        "13/12/2026",
+        "https://www.openstreetmap.org/copyright",
+        "Επιλογή και απλοποίηση γραμμών από το αρχείο Ελλάδας της Geofabrik. Η αποτύπωση δεν επιβεβαιώνει δρομολόγια ή πρόσβαση.",
+        "ODbL 1.0",
+    ),
+    (
         "traffic",
         "Επιβατική κίνηση αεροδρομίων",
         "Eurostat",

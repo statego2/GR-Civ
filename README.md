@@ -4,6 +4,8 @@
 
 Διαδραστικός χάρτης της Ελλάδας με στοιχεία της ΕΛΣΤΑΤ, της Eurostat και άλλων δημόσιων πηγών. Βασίζεται στο [USACiv του Andrej Karpathy](https://karpathy.ai/usaciv/) και χρησιμοποιεί JavaScript και Canvas 2D.
 
+- [Κύριοι δρόμοι, τρένα, μετρό και τραμ](tools/transport_osm.md) σε μεγέθυνση · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+- [Τουρισμός τον Αύγουστο του 2025](https://statego2.github.io/GR-Civ/#advisor=commerce~month08,2025) · [Αφίξεις, διανυκτερεύσεις και εποχικότητα](tools/tourism.md) για τις 13 περιφέρειες.
 - [Ανάγλυφο και βυθός από την Αθήνα στο Ηράκλειο](https://statego2.github.io/GR-Civ/#profile=414.277,446.586,538.316,741.907) · [Δεδομένα και μέθοδος](tools/relief.md).
 - [Αθήνα ↔ Θεσσαλονίκη](https://statego2.github.io/GR-Civ/#flight=ATH,2024,SKG) · [Δημοσιευμένες αεροπορικές συνδέσεις](tools/flights.md) από 24 ελληνικά αεροδρόμια, 2021–2024. Φίλτρα χώρας και προορισμού, χάρτης εσωτερικού και εξαγωγή CSV.
 - Διαχρονικές συγκρίσεις των 13 περιφερειών στους δείκτες Eurostat. Επίλεξε γραμμή για να δεις τις τιμές της περιφέρειας και έτος για να ενημερωθεί ο χάρτης.

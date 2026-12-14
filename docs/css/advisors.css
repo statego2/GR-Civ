@@ -417,3 +417,19 @@ body.adv-tip-on #tooltip { display: none !important; }
   .adv-tabs button {width:clamp(24px,calc(10cqw - 10.6px),28px);height:30px}
   .adv-tabs button .adv-emblem {width:22px;height:22px}
 }
+
+/* Accommodation statistics and month selection. */
+.gr-tour .gr-history {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.gr-tour button[data-tour]{background:#10233477;border:1px solid var(--line);border-radius:4px;padding:6px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.gr-tour .gr-history small{display:block;color:var(--ink-dim);line-height:1.3}
+.gr-tour button[data-tour]:is(:focus-visible,:hover,[aria-pressed=true]){border-color:var(--gold-bright);color:var(--gold-bright)}
+.gr-tour .season-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));height:96px;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.gr-tour .season-bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;padding:0 0 19px;border-color:transparent;font:10px system-ui}
+.gr-tour .season-bars i{display:block;background:#50aca9;width:70%;flex-shrink:1}
+.gr-tour .season-bars button:is(:hover,:focus-visible,[aria-pressed=true]) i{background:var(--gold-bright)}
+.gr-tour .season-bars span{position:absolute;bottom:2px;line-height:14px}
+.gr-tour .season-label,.gr-tour a{color:var(--gold-bright)}
+.gr-tour details{margin-top:8px;font-size:12px}
+.gr-tour details>summary{list-style:revert;cursor:pointer}
+.gr-trend .gt-years button{overflow-wrap:anywhere;font-size:clamp(10px,2.7vw,12px)}
+.gr-trend .gt-years small{font-size:9px}

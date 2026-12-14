@@ -1,3 +1,4 @@
+import { annual, monthly, tourismYears, tourismPanel } from "./tourism.js";
 import { trend } from "./trend.js";
 import { focusSite, siteName } from "../../../app/sites.js";
 import { scatter, exportRows } from "./comparison.js";
@@ -158,6 +159,15 @@ function regional(ctx) {
     states = world.states,
     keys = options[id].filter((k) => k !== "wind" || data.wind),
     resources = data.resources;
+  const tourism = data.tourism && (id === "commerce" || id === "explorer");
+  if (tourism) {
+    Object.assign(metrics, annual);
+    keys.splice(keys.indexOf("nights"), 1, ...Object.keys(annual));
+    if (data.seasonality && id === "commerce") {
+      Object.assign(metrics, monthly);
+      keys.push(...Object.keys(monthly));
+    }
+  }
   let genYear = Object.keys(data.generation?.years || {}).at(-1);
   const housing = data.housing || { fields: {} };
   const fields = Object.keys(housing.fields);
@@ -178,7 +188,9 @@ function regional(ctx) {
   const areas = states.map((s, i) => ({
     ...s,
     i,
-    years: data.regions[s.fips].years,
+    years: tourism
+      ? tourismYears(data, s.abbr, data.regions[s.fips].years)
+      : data.regions[s.fips].years,
     ms: municipalities.filter((m) => m.state === s.abbr),
     cells: world.owner.flatMap((owner, j) => (owner === i ? [j] : [])),
   }));
@@ -309,28 +321,32 @@ function regional(ctx) {
     const values = rows.map((r) => r.v).filter(Number.isFinite);
     const max = values.length ? Math.max(...values) : 1,
       min = values.length ? Math.min(...values) : 0;
-    const note = crops.includes(key)
-      ? ag.note +
-        " · ha = εκτάρια. u = χαμηλή αξιοπιστία. |C = απόρρητο. — = μη διαθέσιμο."
-      : fields.includes(key)
-        ? housing.fields[key][1] +
-          " ΕΛΣΤΑΤ · πανελλαδικά " +
-          fmt(100 * housing.stats.EL[key], "%")
-        : key === "wind"
-          ? data.wind.note
-          : ys.length
-            ? "Eurostat · NUTS 2 · p προσωρινό στοιχείο, b ασυνέχεια σειράς."
-            : world.pct[key]
-              ? "ESA WorldCover 2021 · μέσο ποσοστό κάλυψης στα εξάγωνα της περιφέρειας, κατά προσέγγιση."
-              : key === "energy"
-                ? resources.summary.note
-                : key === "culture"
-                  ? "UNESCO · 46 θέσεις σε 21 εγγραφές. Μετράμε κάθε επιμέρους θέση."
-                  : key === "ports"
-                    ? "Natural Earth · επιλεγμένα λιμάνια."
-                    : key === "airports"
-                      ? "OurAirports · ένδειξη τακτικών πτήσεων."
-                      : "ΕΛΣΤΑΤ · Απογραφή 2021. Η μεταβολή καλύπτει την περίοδο 2011–2021.";
+    const isTour =
+      tourism && (Object.hasOwn(annual, key) || Object.hasOwn(monthly, key));
+    const note = isTour
+      ? data.tourism.note
+      : crops.includes(key)
+        ? ag.note +
+          " · ha = εκτάρια. u = χαμηλή αξιοπιστία. |C = απόρρητο. — = μη διαθέσιμο."
+        : fields.includes(key)
+          ? housing.fields[key][1] +
+            " ΕΛΣΤΑΤ · πανελλαδικά " +
+            fmt(100 * housing.stats.EL[key], "%")
+          : key === "wind"
+            ? data.wind.note
+            : ys.length
+              ? "Eurostat · NUTS 2 · p προσωρινό στοιχείο, b ασυνέχεια σειράς."
+              : world.pct[key]
+                ? "ESA WorldCover 2021 · μέσο ποσοστό κάλυψης στα εξάγωνα της περιφέρειας, κατά προσέγγιση."
+                : key === "energy"
+                  ? resources.summary.note
+                  : key === "culture"
+                    ? "UNESCO · 46 θέσεις σε 21 εγγραφές. Μετράμε κάθε επιμέρους θέση."
+                    : key === "ports"
+                      ? "Natural Earth · επιλεγμένα λιμάνια."
+                      : key === "airports"
+                        ? "OurAirports · ένδειξη τακτικών πτήσεων."
+                        : "ΕΛΣΤΑΤ · Απογραφή 2021. Η μεταβολή καλύπτει την περίοδο 2011–2021.";
     const lens = {
       id: [
         "gr",
@@ -344,13 +360,19 @@ function regional(ctx) {
       name: title + " " + year,
       description: note,
       unit,
-      source: ys.length
-        ? "eurostat"
-        : fields.includes(key)
-          ? "sam05"
-          : key === "wind"
-            ? "wind"
-            : "",
+      source: isTour
+        ? Object.hasOwn(monthly, key)
+          ? "seasonality"
+          : key.startsWith("arrivals")
+            ? "arrivals"
+            : "tourism"
+        : ys.length
+          ? "eurostat"
+          : fields.includes(key)
+            ? "sam05"
+            : key === "wind"
+              ? "wind"
+              : "",
       format: unit === "€" ? "eur" : "float",
       scale: "linear",
       domain: [min, max === min ? max + 1 : max],
@@ -413,13 +435,21 @@ function regional(ctx) {
     ${key === "wind" ? `<p class="adv-note">Σύνολο Ελλάδας · <b>${fmt(data.wind.total, "MW")}</b></p>` : ""}
     ${key === "energy" ? menu("fuel", "Πηγή", opt("", "Όλες", fuel) + resources.types.map((t) => opt(t.id, t.name, fuel)).join("")) : ""}
     ${key === "employment" ? menu("industry", "Κλάδος", industries.map((x) => opt(x, x, industry)).join("")) : ""}</div>
-    <h3>${esc(title)} ${year}</h3><p class="adv-note">${esc(note)}</p></section>${details}${plot}${ys.length > 1 ? trend({ rows, years: ys, key, year, selected, unit, fmt }) : ""}
+    ${id === "commerce" && isTour ? "" : `<h3>${esc(title)} ${year}</h3><p class="adv-note">${esc(note)}</p>`}</section>${id === "commerce" && isTour ? tourismPanel(data, a, key, year, fmt) : ""}${details}${plot}${ys.length > 1 ? trend({ rows, years: ys, key, year, selected, unit, fmt }) : ""}
     <section class="adv-sec"><div class="adv-row"><button data-sort class="gr-action">${asc ? "↑ Αύξουσα" : "↓ Φθίνουσα"}</button><button data-csv class="gr-action">Εξαγωγή CSV</button></div>
     ${sorted.map((a) => `<button class="gr-bar ${a.i === selected ? "chosen" : ""}" data-region="${a.i}"><span>${esc(a.name)}</span><b>${fmt(a.v, unit)} ${esc(a.flag || "")}</b><i style="width:${(100 * Math.abs(a.v)) / (Math.max(Math.abs(min), Math.abs(max)) || 1)}%"></i></button>`).join("")}</section>${power}`;
     el.onclick = (e) => {
       const t = e.target.closest("button,[data-region]");
       if (!t) return;
       const d = t.dataset;
+      if (d.tour && keys.includes(d.tour)) {
+        key = d.tour;
+        render();
+        el.querySelector('[data-tour="' + key + '"]')?.focus({
+          preventScroll: true,
+        });
+        return;
+      }
       if ("period" in d && ys.includes(d.period)) {
         year = d.period;
         render();
@@ -509,7 +539,7 @@ function regional(ctx) {
     switch (e.target.dataset.field) {
       case "key":
         key = v;
-        year = "";
+        if (!yearsFor(key).includes(year)) year = "";
         break;
       case "year":
         year = v;
