@@ -21,7 +21,7 @@ export function showCellTooltip(mx, my, w, i, lens, showResources = true) {
     const cover = w.cover[i] > 0 ? nameOf(w.tables.cover, w.cover[i]) : null;
     const relief = w.relief[i] > 0 ? nameOf(w.tables.relief, w.relief[i]) : null;
     const terrain = [cover, relief].filter(Boolean).join(" · ") || (relief ?? "Ξηρά");
-    lines.push(`<b>${esc(terrain)}</b> <span class="muted">· ${int(raw.elev[i])} μ.</span>`);
+    lines.push(`<b>${esc(terrain)}</b> <span class="muted">· ${w.missingElevation?.has(i) ? "Άγνωστο υψόμετρο" : int(raw.elev[i]) + " μ. μέσο υψόμετρο"}</span>`);
   }
   const o = raw.owner[i];
   if (o >= 0) {

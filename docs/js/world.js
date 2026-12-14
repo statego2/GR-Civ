@@ -24,10 +24,11 @@ export function prepareWorld(world, cities, extras = {}) {
   const tables = resolveTables(world.tables);
 
   // Hill-shading: light from the north-west, from neighbour elevation differences (m per km).
+  const missingElevation = new Set(world.elev_missing || []);
   const shadeK = new Float32Array(n);
-  const e = (j, fallback) => (j < 0 || water[j] ? fallback : elev[j]);
+  const e = (j, fallback) => (j < 0 || water[j] || missingElevation.has(j) ? fallback : elev[j]);
   for (let i = 0; i < n; i++) {
-    if (water[i]) continue;
+    if (water[i] || missingElevation.has(i)) continue;
     const z = elev[i];
     const dzx = e(grid.neighbour(i, 0), z) - e(grid.neighbour(i, 3), z);
     const north = (e(grid.neighbour(i, 4), z) + e(grid.neighbour(i, 5), z)) / 2;
@@ -98,7 +99,7 @@ export function prepareWorld(world, cities, extras = {}) {
   for (const c of cities) if (c.cell != null && !cityByCell.has(c.cell)) cityByCell.set(c.cell, c);
 
   const prepared = {
-    raw: world, version: v2 ? 2 : 1, grid, water, relief, cover, pct, tables, shadeK, stateColor, bands,
+    raw: world, version: v2 ? 2 : 1, grid, water, relief, cover, pct, tables, shadeK, missingElevation, stateColor, bands,
     stateLines, nationLines, coastLines, foreignCoast, cityByCell, coverRGB: null, stateLabels: null,
     resources: null, terrainColors: null, colors: null, rgb: null, dim: null,
   };

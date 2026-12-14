@@ -63,7 +63,7 @@ export function renderToCanvas(target, cam, w, state, nation, opts = {}) {
   const overlays = opts.overlays || [];
   if (overlays.length) drawOverlays(ctx, tmp, overlays, app, { dpr, zMax: 100 });
   let hits = [];
-  if (banners && opts.app?.mode !== 'flights') {
+  if (banners && !["flights", "relief"].includes(opts.app?.mode)) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     hits = drawBanners(ctx, tmp, w, state, nation?.yields ?? [], nation ?? state.nation);
   }

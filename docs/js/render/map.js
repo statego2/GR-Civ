@@ -122,6 +122,23 @@ export function drawStatic(ctx, vp, w, opts) {
 
   // Registered static layers, by z (stable), drawn by upTo(z) before each built-in step.
   const layers = (opts.layers || []).filter((l) => layerActive(l, Rpx)).sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
+  // A full raster view replaces the hex map, including its resource hit targets.
+  const base = layers.find((layer) => layer.replacesBase);
+  if (base) {
+    ctx.save();
+    try {
+      base.draw(ctx, vp, w, layerOpts(ctx, vp, w, opts, { cells, range: { r0, r1, c0, c1 } }));
+      if (opts.hits) opts.hits.resources = [];
+      lap(`layer:${base.id}`);
+      ctx.restore();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return;
+    } catch (err) {
+      ctx.restore();
+      layerError(base, "draw", err);
+      layers.splice(layers.indexOf(base), 1);
+    }
+  }
   let nextLayer = 0;
   let lo = null;
   const upTo = (z) => {

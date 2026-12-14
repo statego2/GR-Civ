@@ -5,7 +5,7 @@ test("Open a shared energy report and navigate to local tables", async (t) => {
   const { w, find, requests, version } = await launch(t, "advisor=energy");
   await find("[data-field=genYear]");
   const app = w.__app;
-  assert.equal(app.extensions.length, 7);
+  assert.equal(app.extensions.length, 8);
   app.hash.flush();
   assert.match(location.hash, /advisor=energy/);
   app.advisors.open("economy");
