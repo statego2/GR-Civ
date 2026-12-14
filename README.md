@@ -4,6 +4,7 @@
 
 Διαδραστικός χάρτης της Ελλάδας με στοιχεία της ΕΛΣΤΑΤ, της Eurostat και άλλων δημόσιων πηγών. Βασίζεται στο [USACiv του Andrej Karpathy](https://karpathy.ai/usaciv/) και χρησιμοποιεί JavaScript και Canvas 2D.
 
+- [Πειραιάς · τρίτο τρίμηνο 2025](https://statego2.github.io/GR-Civ/#port=2025-Q3,PIR) · [Κίνηση λιμένων](tools/maritime/maritime.md) με 196 λιμάνια, 194 ενδεικτικές θέσεις και χωριστά δημοσιευμένα ετήσια και τριμηνιαία σύνολα.
 - [Κύριοι δρόμοι, τρένα, μετρό και τραμ](tools/transport_osm.md) σε μεγέθυνση · [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
 - [Τουρισμός τον Αύγουστο του 2025](https://statego2.github.io/GR-Civ/#advisor=commerce~month08,2025) · [Αφίξεις, διανυκτερεύσεις και εποχικότητα](tools/tourism.md) για τις 13 περιφέρειες.
 - [Ανάγλυφο και βυθός από την Αθήνα στο Ηράκλειο](https://statego2.github.io/GR-Civ/#profile=414.277,446.586,538.316,741.907) · [Δεδομένα και μέθοδος](tools/relief.md).

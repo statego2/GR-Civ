@@ -71,7 +71,7 @@ export function installSiteCards(app) {
       entries.set(siteKey(s), s);
   }
   const ready = Promise.all(
-    ["infrastructure", "wonders", "traffic", "flights"].map((n) =>
+    ["infrastructure", "wonders", "traffic", "flights", "maritime"].map((n) =>
       app.loadData(n),
     ),
   ).then(index);
@@ -81,6 +81,7 @@ export function installSiteCards(app) {
   }
   function render(s) {
     const data = app.data;
+    const port = data.maritime?.ports.find((p) => p.site && p.site === s.id);
     const municipality = data.world.counties.find((c) => c.geoid === s.county);
     const region = data.world.states.find((c) => c.abbr === s.state);
     const related = [...entries.values()].filter(
@@ -97,6 +98,7 @@ export function installSiteCards(app) {
      <p>${esc(region?.name || "")}</p>
      ${siteDetails(s, data)}
      <div class="point-actions">
+     ${port ? '<button class="btn" data-port>Κίνηση ανά έτος και τρίμηνο</button>' : ""}
      ${s.hub && data.flights?.reporters?.[s.id] ? '<button class="btn" data-flights>Συνδέσεις 2021–2024</button>' : ""}
      <button class="btn" data-focus>Εστίαση στο σημείο</button>
      ${municipality ? `<button class="btn" data-area>${esc(municipality.name)}</button>` : ""}
@@ -114,6 +116,7 @@ export function installSiteCards(app) {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.hasAttribute("data-close")) app.setMode(null);
+      if (b.hasAttribute("data-port")) app.maritime.open(port.id);
       if (b.hasAttribute("data-flights")) app.flights.open(s.id);
       if (b.hasAttribute("data-focus")) remove = focusSite(app, s, layer(s));
       if (b.hasAttribute("data-area"))

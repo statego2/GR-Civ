@@ -1,0 +1,117 @@
+.gr-sea {
+  padding: 0 14px 22px;
+  color: var(--ink);
+  font: 13px/1.45 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+.gr-sea header,
+.gr-sea nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  margin: 9px 0;
+}
+.gr-sea header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #172838;
+  padding: 9px 14px;
+  margin: 0 -14px;
+  border-bottom: 1px solid var(--line);
+}
+.gr-sea h2,
+.gr-sea h3 {
+  color: var(--gold-bright);
+  font: 21px var(--serif);
+  margin: 0;
+}
+.gr-sea h3 {
+  font-size: 18px;
+}
+.gr-sea :is(select, input) {
+  padding: 7px;
+  min-width: 0;
+  background: #102334;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  flex: 1;
+}
+.gr-sea :is(small, p) {
+  font-size: 12px;
+  display: block;
+  margin: 4px 0;
+  color: var(--ink-dim);
+}
+.gr-sea button {
+  cursor: pointer;
+}
+.gr-sea a {
+  color: var(--gold-bright);
+}
+.gr-sea article {
+  padding: 5px 10px 10px;
+  background: #102334;
+  border-left: 2px solid #ffc452;
+  margin: 8px 0;
+}
+.gr-sea .sea-values {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  font-size: 16px;
+}
+.gr-sea .sea-series {
+  display: flex;
+  height: 79px;
+  align-items: stretch;
+  gap: 3px;
+  margin: 8px 0;
+}
+.gr-sea .sea-series button {
+  font: 11px system-ui;
+  color: inherit;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+  padding: 0 0 18px;
+  flex: 1;
+  background: transparent;
+  border: 0;
+}
+.gr-sea .sea-series span {
+  position: absolute;
+  bottom: 1px;
+}
+.gr-sea .sea-series i {
+  background: #51b7c8;
+  width: 75%;
+}
+.gr-sea .sea-series [aria-pressed="true"] i {
+  background: #fcc767;
+}
+.gr-sea .sea-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 9px 1px;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: linear-gradient(#54ccdf61, #54ccdf61) left bottom / var(--bar) 2px
+    no-repeat;
+  border: none;
+  border-bottom: 1px solid var(--line);
+}
+.gr-sea button:is(:hover, [aria-pressed="true"]) {
+  color: var(--gold-bright);
+  background-color: #86cde81c;
+}

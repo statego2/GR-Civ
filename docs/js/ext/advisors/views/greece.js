@@ -427,7 +427,7 @@ function regional(ctx) {
       const peak = terminals[0]?.count || 1;
       power = `<section class="adv-sec"><h3>${mode === "ports" ? "Λιμάνια" : "Αεροδρόμια"} · ${traffic.year}</h3>
      <p class="adv-note">${esc(traffic.note)} Επιλεγμένοι κόμβοι.</p>
-     ${mode === "airports" ? '<button class="gr-action" data-flights>Αεροπορικές συνδέσεις 2021–2024</button>' : ""}
+     ${mode === "airports" ? '<button class="gr-action" data-flights>Αεροπορικές συνδέσεις 2021–2024</button>' : '<button class="gr-action" data-sea>Κίνηση λιμένων ανά τρίμηνο</button>'}
      ${terminals.map((m) => `<button class="gr-bar" data-terminal="${esc(m.id)}"><span>${mode === "airports" ? esc(m.id) + " · " : ""}${esc(siteName(m))}</span><b>${m.count === 0 ? "&lt;1.000" : fmt(m.count)}</b><i style="width:${(100 * (m.count || 0)) / peak}%"></i></button>`).join("")}</section>`;
     }
     el.innerHTML = `<section class="adv-sec"><div class="adv-row">${keys.length > 1 ? menu("key", id === "explorer" ? "Άξονας Χ" : "Δείκτης", keys.map((k) => opt(k, label(k), key)).join("")) : ""}
@@ -453,6 +453,10 @@ function regional(ctx) {
       if ("period" in d && ys.includes(d.period)) {
         year = d.period;
         render();
+        return;
+      }
+      if ("sea" in d) {
+        app.maritime.open();
         return;
       }
       if ("flights" in d) {

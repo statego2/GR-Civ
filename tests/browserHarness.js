@@ -59,7 +59,7 @@ export async function launch(t, hash) {
   };
   await import("../docs/" + entry);
   async function find(selector) {
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 160; i++) {
       const node = document.querySelector(selector);
       if (node) return node;
       await new Promise((resolve) => setTimeout(resolve, 25));

@@ -251,7 +251,7 @@ async function main() {
     // Plates of cities beside an open dock stay clear of it (desktop docks only; phones use a bottom sheet).
     const d = isMobile() ? null : dockState();
     state.bannerBounds = d && d.open ? { x0: d.l, x1: cam.w - d.r } : null;
-    hits = ["flights", "relief"].includes(app.mode) ? [] : drawBanners(ctx, cam, w, state, nation.yields, nation);
+    hits = ["flights", "relief", "maritime"].includes(app.mode) ? [] : drawBanners(ctx, cam, w, state, nation.yields, nation);
     if (overlays.length) drawOverlays(ctx, cam, overlays, app, { dpr, zMin: 100 });
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimap.draw();
@@ -779,7 +779,7 @@ async function main() {
     c.setTransform(1, 0, 0, 1, 0, 0);
     shareVignette(c, W, H, snap, k);
     c.setTransform(k, 0, 0, k, 0, 0);
-    if (!["flights", "relief"].includes(app.mode)) drawBanners(c, snap, w, shot, nation.yields, nation);
+    if (!["flights", "relief", "maritime"].includes(app.mode)) drawBanners(c, snap, w, shot, nation.yields, nation);
     c.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
